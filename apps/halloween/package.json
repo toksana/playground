@@ -19,7 +19,7 @@
     "fflate": "^0.8.3",
     "howler": "^2.2.4",
     "maath": "^0.10.8",
-    "next": "16.4.2",
+    "next": "16.5.1",
     "postprocessing": "^6.39.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -38,7 +38,7 @@
     "@types/three": "^0.186.0",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.5"
