@@ -1,7 +1,8 @@
 import type { NextConfig } from 'next';
 
-// The halloween zone is a separate Vercel project; the hub proxies /halloween to it.
+// Each experiment is a separate Vercel project; the hub proxies its basePath to it.
 const HALLOWEEN_URL = process.env.HALLOWEEN_URL ?? 'http://localhost:3001';
+const CHRISTMAS_URL = process.env.CHRISTMAS_URL ?? 'http://localhost:3002';
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -19,6 +20,11 @@ const nextConfig: NextConfig = {
     {
       source: '/halloween/:path+',
       destination: `${HALLOWEEN_URL}/halloween/:path+`,
+    },
+    { source: '/christmas', destination: `${CHRISTMAS_URL}/christmas` },
+    {
+      source: '/christmas/:path+',
+      destination: `${CHRISTMAS_URL}/christmas/:path+`,
     },
   ],
 };
