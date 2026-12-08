@@ -3,6 +3,7 @@
 import { useQualityDetection } from '@/lib/quality/useQualityDetection';
 import { useGlobeStore } from '@/store/useGlobeStore';
 import { GlobeCanvas } from './GlobeCanvas';
+import { GlobeErrorBoundary } from './ui/GlobeErrorBoundary';
 
 export const Experience = () => {
   useQualityDetection();
@@ -10,7 +11,11 @@ export const Experience = () => {
 
   return (
     <div className="fixed inset-0 overflow-hidden overscroll-none">
-      {quality !== null && <GlobeCanvas quality={quality} />}
+      {quality !== null && (
+        <GlobeErrorBoundary>
+          <GlobeCanvas quality={quality} />
+        </GlobeErrorBoundary>
+      )}
     </div>
   );
 };
