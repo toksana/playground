@@ -1,7 +1,12 @@
 import { faker } from '@faker-js/faker';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ADAPTER_TIMEOUT_MS, detectQuality } from './detect';
+import {
+  ADAPTER_TIMEOUT_MS,
+  detectQuality,
+  resolveStartQuality,
+} from './detect';
 import type { GpuEnvironment, GpuLike } from './detect';
+import { QUALITY_LEVELS } from './presets';
 
 const makeGpu = (requestAdapter: GpuLike['requestAdapter']): GpuLike => ({
   requestAdapter,
@@ -69,5 +74,31 @@ describe('detectQuality', () => {
 
     await expect(pending).resolves.toBe('fallback');
     expect(warn).toHaveBeenCalledOnce();
+  });
+});
+
+describe('resolveStartQuality', () => {
+  it('uses a pinned level without asking for an adapter', async () => {
+    const level = faker.helpers.arrayElement(QUALITY_LEVELS);
+    const requestAdapter = vi.fn(async () => null);
+    const env = makeEnv({ gpu: makeGpu(requestAdapter) });
+
+    const start = await resolveStartQuality(`?quality=${level}`, env);
+
+    expect(start).toEqual({ level, source: 'param' });
+    expect(requestAdapter).not.toHaveBeenCalled();
+  });
+
+  it('detects the level when nothing valid is pinned', async () => {
+    const env = makeEnv({ isCoarsePointer: false });
+    const search = faker.helpers.arrayElement([
+      '',
+      '?debug',
+      `?quality=${faker.string.alpha(12)}`,
+    ]);
+
+    const start = await resolveStartQuality(search, env);
+
+    expect(start).toEqual({ level: 'high', source: 'auto' });
   });
 });

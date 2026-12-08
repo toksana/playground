@@ -1,9 +1,7 @@
 import { create } from 'zustand';
 import { autoDowngradeOf } from '@/lib/quality/presets';
-import type { QualityLevel } from '@/lib/quality/presets';
+import type { QualityLevel, QualitySource } from '@/lib/quality/presets';
 
-// 'param' = pinned by ?quality=, never changed by the frame budget.
-export type QualitySource = 'auto' | 'param';
 export type RendererBackend = 'webgpu' | 'webgl2';
 
 interface GlobeState {

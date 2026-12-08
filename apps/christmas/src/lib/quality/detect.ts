@@ -1,5 +1,6 @@
+import { readQualityParam } from '@/lib/debugFlags';
 import { withTimeout } from '@/lib/withTimeout';
-import type { QualityLevel } from './presets';
+import type { QualityLevel, QualitySource } from './presets';
 
 // The DOM lib ships no WebGPU types; this is the only part detection needs.
 export interface GpuLike {
@@ -58,4 +59,19 @@ export const detectQuality = async (
 ): Promise<QualityLevel> => {
   if (env.gpu === null || !(await hasAdapter(env.gpu))) return 'fallback';
   return env.isCoarsePointer ? 'low' : 'high';
+};
+
+export interface StartQuality {
+  level: QualityLevel;
+  source: QualitySource;
+}
+
+// ?quality= wins and skips detection; otherwise the device decides.
+export const resolveStartQuality = async (
+  search: string,
+  env: GpuEnvironment,
+): Promise<StartQuality> => {
+  const pinned = readQualityParam(search);
+  if (pinned !== null) return { level: pinned, source: 'param' };
+  return { level: await detectQuality(env), source: 'auto' };
 };

@@ -1,5 +1,8 @@
 export type QualityLevel = 'high' | 'low' | 'fallback';
 
+// 'param' = pinned by ?quality=, never changed by the frame budget.
+export type QualitySource = 'auto' | 'param';
+
 export const QUALITY_LEVELS = [
   'high',
   'low',
