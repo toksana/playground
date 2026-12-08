@@ -5,6 +5,7 @@ import { AnalyticsProvider } from '@playground/shared/AnalyticsProvider';
 import { HUB_URL } from '@playground/shared/links';
 import { Overlay } from '@playground/shared/Overlay';
 import { BASE_PATH } from '@/lib/basePath';
+import { NIGHT_SKY } from '@/lib/theme';
 import '@playground/shared/tokens.css';
 import '@playground/shared/overlay.css';
 import '@playground/shared/analytics.css';
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: 'cover',
-  themeColor: '#04070d',
+  themeColor: NIGHT_SKY,
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
