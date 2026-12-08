@@ -9,7 +9,8 @@ import type { QualityLevel } from '@/lib/quality/presets';
 import { createRenderer } from '@/lib/three/createRenderer';
 import { NIGHT_SKY } from '@/lib/theme';
 import { usePageVisible } from '@/lib/usePageVisible';
-import { useGlobeStore } from '@/store/useGlobeStore';
+import { selectCanDowngrade, useGlobeStore } from '@/store/useGlobeStore';
+import { FrameBudgetMonitor } from './scene/FrameBudgetMonitor';
 import { PlaceholderGlobe } from './scene/PlaceholderGlobe';
 
 const MIN_DPR = 1;
@@ -25,6 +26,7 @@ interface GlobeCanvasProps {
 export const GlobeCanvas = ({ quality }: GlobeCanvasProps) => {
   const isCoarsePointer = useGlobeStore((s) => s.isCoarsePointer);
   const setBackend = useGlobeStore((s) => s.setBackend);
+  const canDowngrade = useGlobeStore(selectCanDowngrade);
   // Hidden tabs already get no frames; switching frameloop restarts R3F's
   // clock, so the first delta after return is small. It also zeroes
   // clock.elapsedTime: shader time must accumulate delta, not read it.
@@ -45,6 +47,7 @@ export const GlobeCanvas = ({ quality }: GlobeCanvasProps) => {
       style={{ touchAction: 'none' }}
     >
       <color attach="background" args={[NIGHT_SKY]} />
+      {canDowngrade && <FrameBudgetMonitor />}
       <PlaceholderGlobe />
     </Canvas>
   );
