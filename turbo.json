@@ -6,6 +6,7 @@
       "outputs": [".next/**", "!.next/cache/**"],
       "env": [
         "HALLOWEEN_URL",
+        "CHRISTMAS_URL",
         "NEXT_PUBLIC_MIXPANEL_TOKEN",
         "NEXT_PUBLIC_AUDIO_BASE_URL"
       ]

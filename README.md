@@ -48,8 +48,9 @@ A pnpm + [Turborepo](https://turborepo.dev) monorepo. Every experiment is its ow
 
 ```
 apps/
-  hub/          playground, the catalog (proxies /halloween to its app)
+  hub/          playground, the catalog (proxies each experiment to its app)
   halloween/    Glowkin, served under basePath /halloween
+  christmas/    Snow Globe, served under basePath /christmas
 packages/
   shared/       design tokens, the "← playground" overlay, the experiments registry
 ```
@@ -60,11 +61,12 @@ Requires Node.js and [pnpm](https://pnpm.io).
 
 ```bash
 pnpm install
-pnpm dev          # hub on :3000, halloween on :3001
+pnpm dev          # hub on :3000, halloween on :3001, christmas on :3002
 ```
 
 - Hub: <http://localhost:3000>
 - Glowkin: <http://localhost:3001/halloween> (also reachable through the hub at <http://localhost:3000/halloween>)
+- Snow Globe: <http://localhost:3002/christmas> (also reachable through the hub at <http://localhost:3000/christmas>)
 
 ```bash
 pnpm lint
