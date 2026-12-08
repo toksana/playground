@@ -20,6 +20,12 @@ interface GlobeState {
   downgradeQuality: () => void;
 }
 
+// The frame budget only matters while auto quality can still step down.
+export const selectCanDowngrade = (s: GlobeState): boolean =>
+  s.qualitySource === 'auto' &&
+  s.quality !== null &&
+  autoDowngradeOf(s.quality) !== null;
+
 export const useGlobeStore = create<GlobeState>()((set) => ({
   quality: null,
   qualitySource: 'auto',

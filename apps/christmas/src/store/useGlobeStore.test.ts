@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { QUALITY_LEVELS } from '@/lib/quality/presets';
-import { useGlobeStore } from './useGlobeStore';
+import { selectCanDowngrade, useGlobeStore } from './useGlobeStore';
 
 const initialState = useGlobeStore.getInitialState();
 
@@ -77,5 +77,28 @@ describe('useGlobeStore', () => {
     const { quality, backend } = useGlobeStore.getState();
     expect(quality).toBe(level);
     expect(backend).toBe('webgpu');
+  });
+});
+
+describe('selectCanDowngrade', () => {
+  it('is true only for auto quality that has a lower WebGPU level', () => {
+    const cases = QUALITY_LEVELS.flatMap((level) =>
+      (['auto', 'param'] as const).map((source) => ({ level, source })),
+    );
+
+    const allowed = cases.filter(({ level, source }) => {
+      useGlobeStore.getState().initQuality(level, source, false);
+      return selectCanDowngrade(useGlobeStore.getState());
+    });
+
+    expect(allowed).toEqual([{ level: 'high', source: 'auto' }]);
+  });
+
+  it('is false before detection', () => {
+    const state = useGlobeStore.getState();
+
+    const canDowngrade = selectCanDowngrade(state);
+
+    expect(canDowngrade).toBe(false);
   });
 });
