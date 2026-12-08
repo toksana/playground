@@ -1,3 +1,4 @@
+import { withTimeout } from '@/lib/withTimeout';
 import type { QualityLevel } from './presets';
 
 // The DOM lib ships no WebGPU types; this is the only part detection needs.
@@ -11,6 +12,10 @@ export interface GpuEnvironment {
 }
 
 const COARSE_POINTER_QUERY = '(pointer: coarse)';
+
+// The canvas waits for detection; a request that never settles must not
+// leave the page black, so it counts as "no adapter" after this long.
+export const ADAPTER_TIMEOUT_MS = 1500;
 
 const isGpuLike = (value: unknown): value is GpuLike =>
   typeof value === 'object' &&
@@ -26,9 +31,21 @@ export const readBrowserEnvironment = (): GpuEnvironment => {
   };
 };
 
+const requestsAdapter = async (gpu: GpuLike): Promise<boolean> =>
+  (await gpu.requestAdapter()) != null;
+
+const warnTimedOut = (): boolean => {
+  console.warn(`WebGPU adapter: no answer in ${ADAPTER_TIMEOUT_MS} ms`);
+  return false;
+};
+
 const hasAdapter = async (gpu: GpuLike): Promise<boolean> => {
   try {
-    return (await gpu.requestAdapter()) != null;
+    return await withTimeout(
+      requestsAdapter(gpu),
+      ADAPTER_TIMEOUT_MS,
+      warnTimedOut,
+    );
   } catch (error) {
     // Blocklisted GPUs and some in-app browsers reject instead of resolving null.
     if (error instanceof Error) console.warn('WebGPU adapter:', error.message);
