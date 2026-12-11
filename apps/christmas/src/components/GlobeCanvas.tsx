@@ -11,7 +11,7 @@ import { NIGHT_SKY } from '@/lib/theme';
 import { usePageVisible } from '@/lib/usePageVisible';
 import { selectCanDowngrade, useGlobeStore } from '@/store/useGlobeStore';
 import { FrameBudgetMonitor } from './scene/FrameBudgetMonitor';
-import { PlaceholderGlobe } from './scene/PlaceholderGlobe';
+import { SnowGlobeScene } from './scene/SnowGlobeScene';
 
 const MIN_DPR = 1;
 const CAMERA = { fov: 35, position: [0, 0.4, 4.5] as const };
@@ -35,7 +35,8 @@ export const GlobeCanvas = ({ quality }: GlobeCanvasProps) => {
   const [gl] = useState(() =>
     createRenderer(QUALITY_PRESETS[quality].forceWebGL, setBackend),
   );
-  const maxDpr = maxDprFor(QUALITY_PRESETS[quality], isCoarsePointer);
+  const preset = QUALITY_PRESETS[quality];
+  const maxDpr = maxDprFor(preset, isCoarsePointer);
 
   return (
     <Canvas
@@ -48,7 +49,7 @@ export const GlobeCanvas = ({ quality }: GlobeCanvasProps) => {
     >
       <color attach="background" args={[NIGHT_SKY]} />
       {canDowngrade && <FrameBudgetMonitor />}
-      <PlaceholderGlobe />
+      <SnowGlobeScene particleCount={preset.particleCount} />
     </Canvas>
   );
 };
