@@ -68,3 +68,16 @@ export const BLUR_CORNER = 1 / 16;
 // Times the kernel runs per frame: three binomial blurs spread a bump over
 // about three cells, enough to hide ~1.5 flakes per cell of count noise.
 export const BLUR_PASSES = 3;
+
+// Fake drift for the WebGL fallback (no atomics): a mound whose height
+// follows a level in [0, 1] instead of the flakes.
+// Peak of the mound at level 1, close to the real drift's average.
+export const FAKE_DRIFT_HEIGHT = 0.07;
+// Share of the floor radius over which the mound slopes down to the glass.
+export const FAKE_DRIFT_SLOPE = 0.6;
+// Calm seconds for the level to grow from 0 to 1, about one snowfall.
+export const FAKE_DRIFT_FILL_SECONDS = 12;
+// How fast a shake drains the level (1/s), so the mound drops visibly at once.
+export const FAKE_DRIFT_DROP_PER_SECOND = 2;
+// Cells per side the ground is built for when following the fake mound.
+export const FAKE_DRIFT_RESOLUTION = 48;
