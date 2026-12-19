@@ -15,7 +15,7 @@ interface SnowGlobeSceneProps {
   heightmapSize: number | null;
 }
 
-// Owns the shake energy so snow (and later Santa and sound) share one input.
+// Owns the shake energy so snow, Santa (and later sound) share one input.
 export const SnowGlobeScene = ({
   particleCount,
   heightmapSize,
@@ -28,7 +28,7 @@ export const SnowGlobeScene = ({
       <SceneLights />
       <PlaceholderGlobe />
       <SnowGround field={drift.field} />
-      <GlobeCharacter Character={Santa} />
+      <GlobeCharacter Character={Santa} energy={energy} />
       <SnowParticles count={particleCount} drift={drift} energy={energy} />
     </>
   );
