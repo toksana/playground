@@ -4,7 +4,6 @@ import { CANDLES } from './candles';
 import { FORTUNES } from './fortunes';
 import { FortuneImage } from './FortuneImage';
 
-
 export const FORTUNE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 
 // A drawing code never changes what it renders, so the image can be cached for good.
@@ -19,13 +18,11 @@ export const fortuneImageResponse = async (
   if (data === null) return new Response('Not found', { status: 404 });
 
   return new ImageResponse(
-    (
-      <FortuneImage
-        text={FORTUNES[data.fortuneIndex]}
-        color={CANDLES[data.candleIndex].color}
-        strokes={data.strokes ?? undefined}
-      />
-    ),
+    <FortuneImage
+      text={FORTUNES[data.fortuneIndex]}
+      color={CANDLES[data.candleIndex].color}
+      strokes={data.strokes ?? undefined}
+    />,
     {
       ...FORTUNE_IMAGE_SIZE,
       headers: data.strokes === null ? {} : { 'Cache-Control': IMMUTABLE },
