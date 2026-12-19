@@ -1,21 +1,32 @@
 'use client';
 
 import { useShake } from '@/lib/input/useShake';
+import { useDrift } from '@/lib/snow/useDrift';
 import { PlaceholderGlobe } from './PlaceholderGlobe';
+import { SceneLights } from './SceneLights';
+import { SnowGround } from './SnowGround';
 import { SnowParticles } from './SnowParticles';
 
 interface SnowGlobeSceneProps {
   particleCount: number;
+  // Cells per side of the drift heightmap; null = fake drift (WebGL fallback).
+  heightmapSize: number | null;
 }
 
 // Owns the shake energy so snow (and later Santa and sound) share one input.
-export const SnowGlobeScene = ({ particleCount }: SnowGlobeSceneProps) => {
+export const SnowGlobeScene = ({
+  particleCount,
+  heightmapSize,
+}: SnowGlobeSceneProps) => {
   const energy = useShake();
+  const drift = useDrift(heightmapSize, particleCount);
 
   return (
     <>
+      <SceneLights />
       <PlaceholderGlobe />
-      <SnowParticles count={particleCount} energy={energy} />
+      <SnowGround field={drift.field} />
+      <SnowParticles count={particleCount} drift={drift} energy={energy} />
     </>
   );
 };

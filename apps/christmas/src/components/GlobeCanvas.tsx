@@ -49,7 +49,10 @@ export const GlobeCanvas = ({ quality }: GlobeCanvasProps) => {
     >
       <color attach="background" args={[NIGHT_SKY]} />
       {canDowngrade && <FrameBudgetMonitor />}
-      <SnowGlobeScene particleCount={preset.particleCount} />
+      <SnowGlobeScene
+        particleCount={preset.particleCount}
+        heightmapSize={preset.heightmapSize}
+      />
     </Canvas>
   );
 };
