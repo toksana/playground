@@ -13,3 +13,20 @@ export const SETTLED_ANGLE = 0.01;
 export const FALL_ANGLE = 0.6;
 // Calm seconds a fallen Santa lies before he gets back up.
 export const GET_UP_CALM_SECONDS = 1.5;
+
+// Body tilt spring: a weighted toy that rocks a few times and stands still.
+export const TILT_FREQUENCY_HZ = 1;
+export const TILT_DAMPING_RATIO = 0.2;
+// Getting up he barely overshoots: the normal spring would swing him
+// past FALL_ANGLE on the other side.
+export const GET_UP_DAMPING_RATIO = 0.7;
+
+// Hat spring: follows the body's tilt a little late, so it whips.
+export const HAT_FREQUENCY_HZ = 3;
+export const HAT_DAMPING_RATIO = 0.2;
+
+// Tilt rate (rad/s) one unit of energy rise kicks the body with.
+export const KICK_PER_ENERGY = 6;
+
+// Tilt of Santa lying on the snow; the ground stops him there.
+export const FALLEN_ANGLE = 1.4;
