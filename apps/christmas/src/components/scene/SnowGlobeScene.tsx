@@ -3,6 +3,8 @@
 import { useShake } from '@/lib/input/useShake';
 import { useHeightmap } from '@/lib/snow/useHeightmap';
 import { PlaceholderGlobe } from './PlaceholderGlobe';
+import { SceneLights } from './SceneLights';
+import { SnowGround } from './SnowGround';
 import { SnowParticles } from './SnowParticles';
 
 interface SnowGlobeSceneProps {
@@ -21,7 +23,9 @@ export const SnowGlobeScene = ({
 
   return (
     <>
+      <SceneLights />
       <PlaceholderGlobe />
+      <SnowGround heightmap={heightmap} />
       <SnowParticles
         count={particleCount}
         heightmap={heightmap}
