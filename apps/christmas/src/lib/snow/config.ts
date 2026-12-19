@@ -81,3 +81,16 @@ export const FAKE_DRIFT_FILL_SECONDS = 12;
 export const FAKE_DRIFT_DROP_PER_SECOND = 2;
 // Cells per side the ground is built for when following the fake mound.
 export const FAKE_DRIFT_RESOLUTION = 48;
+
+// Erosion: a shake lifts resting flakes by how exposed their spot is.
+// Energy above which a shake scours the drift instead of only blowing loose
+// snow off crests. One Space press (0.45) stays below it.
+export const STRONG_SHAKE_ENERGY = 0.6;
+// Share of an exposed spot's snow a weak shake may lift.
+export const LOOSE_SNOW_SHARE = 0.25;
+// Share of sheltered snow (hollows, flat ground) a full-strength shake lifts.
+export const SHELTERED_SNOW_SHARE = 0.3;
+// Height above the neighbours' mean at which a crest is fully exposed.
+export const EROSION_CREST_SCALE = 0.01;
+// Slope (rise over run) at which a spot is fully exposed.
+export const EROSION_SLOPE_SCALE = 0.3;
