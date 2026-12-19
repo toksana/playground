@@ -5,6 +5,7 @@ import type { RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { FLAKE_SIZE } from '@/lib/snow/config';
 import { createSnowMaterial } from '@/lib/snow/snowMaterial';
+import type { Heightmap } from '@/lib/snow/heightmapCompute';
 import { createSnowSimulation } from '@/lib/snow/snowCompute';
 import { asWebGPURenderer } from '@/lib/three/asWebGPURenderer';
 
@@ -13,12 +14,21 @@ const FLAKE_DETAIL = 0;
 
 interface SnowParticlesProps {
   count: number;
+  heightmap: Heightmap | null;
   energy: RefObject<number>;
 }
 
-export const SnowParticles = ({ count, energy }: SnowParticlesProps) => {
-  // A new count (quality downgrade) means new buffers and a fresh snowfall.
-  const simulation = useMemo(() => createSnowSimulation(count), [count]);
+export const SnowParticles = ({
+  count,
+  heightmap,
+  energy,
+}: SnowParticlesProps) => {
+  // A quality downgrade brings a new count and heightmap: new buffers and a
+  // fresh snowfall.
+  const simulation = useMemo(
+    () => createSnowSimulation(count, heightmap),
+    [count, heightmap],
+  );
   const material = useMemo(
     () => createSnowMaterial(simulation.positions),
     [simulation],
