@@ -30,3 +30,6 @@ export const KICK_PER_ENERGY = 6;
 
 // Tilt of Santa lying on the snow; the ground stops him there.
 export const FALLEN_ANGLE = 1.4;
+
+// Feet to pompom, in world units: a bit under half the globe's radius.
+export const SANTA_HEIGHT = 0.45;
