@@ -9,6 +9,7 @@ import {
   If,
   instancedArray,
   instanceIndex,
+  mix,
   min,
   uint,
 } from 'three/tsl';
@@ -64,18 +65,47 @@ const indexOf = (
 ): Node<'uint'> => uint(row.mul(size).add(col));
 
 // TSL twin of cellIndexOf: row-major, row = z.
-export const cellIndexNode = (
+const cellIndexNode = (
   x: Node<'float'>,
   z: Node<'float'>,
   size: number,
 ): Node<'uint'> => indexOf(axisCell(x, size), axisCell(z, size), size);
 
-// Top of the drift under (x, z), in world y.
-export const driftSurfaceAt = (
-  { heights, size }: Heightmap,
+// TSL twin of drift.ts axisCoord: integers at cell centres, edge clamped.
+const axisCoord = (value: Node<'float'>, size: number): Node<'float'> =>
+  clamp(
+    value
+      .add(HEIGHTMAP_EXTENT)
+      .div(2 * HEIGHTMAP_EXTENT)
+      .mul(size)
+      .sub(0.5),
+    0,
+    size - 1,
+  );
+
+// TSL twin of bilinearHeight: drift height under (x, z) above FLOOR_Y.
+export const driftHeightAt = (
+  { heights, size }: Pick<Heightmap, 'heights' | 'size'>,
   x: Node<'float'>,
   z: Node<'float'>,
-): Node<'float'> => heights.element(cellIndexNode(x, z, size)).add(FLOOR_Y);
+): Node<'float'> => {
+  const u = axisCoord(x, size);
+  const v = axisCoord(z, size);
+  const [c0, r0] = [floor(u), floor(v)];
+  const [c1, r1] = [min(c0.add(1), size - 1), min(r0.add(1), size - 1)];
+  const at = (col: Node<'float'>, row: Node<'float'>) =>
+    heights.element(indexOf(col, row, size));
+  const near = mix(at(c0, r0), at(c1, r0), u.sub(c0));
+  const far = mix(at(c0, r1), at(c1, r1), u.sub(c0));
+  return mix(near, far, v.sub(r0));
+};
+
+// Top of the drift under (x, z), in world y.
+export const driftSurfaceAt = (
+  heightmap: Heightmap,
+  x: Node<'float'>,
+  z: Node<'float'>,
+): Node<'float'> => driftHeightAt(heightmap, x, z).add(FLOOR_Y);
 
 const createClearPass = (
   counts: StorageBufferNode<'uint'>,

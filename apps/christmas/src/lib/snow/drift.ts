@@ -61,3 +61,31 @@ export const blurKernel = (
       return { dx, dz, weight };
     }),
   );
+
+// Continuous cell coordinate along one axis: integers at cell centres,
+// clamped so points past the outer centres repeat the edge cell.
+const axisCoord = (value: number, size: number, extent: number): number =>
+  Math.min(
+    size - 1,
+    Math.max(0, ((value + extent) / (2 * extent)) * size - 0.5),
+  );
+
+// Drift height under (x, z), blended between the four nearest cell centres
+// so the surface has no steps. `heights` is in cellIndexOf order.
+export const bilinearHeight = (
+  heights: ArrayLike<number>,
+  x: number,
+  z: number,
+  size: number,
+  extent: number,
+): number => {
+  const u = axisCoord(x, size, extent);
+  const v = axisCoord(z, size, extent);
+  const [c0, r0] = [Math.floor(u), Math.floor(v)];
+  const [c1, r1] = [Math.min(c0 + 1, size - 1), Math.min(r0 + 1, size - 1)];
+  const at = (col: number, row: number) => heights[row * size + col] ?? 0;
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const near = lerp(at(c0, r0), at(c1, r0), u - c0);
+  const far = lerp(at(c0, r1), at(c1, r1), u - c0);
+  return lerp(near, far, v - r0);
+};

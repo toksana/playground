@@ -2,7 +2,13 @@ import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 import { QUALITY_LEVELS, QUALITY_PRESETS } from '@/lib/quality/presets';
 import { BLUR_CENTER, BLUR_CORNER, BLUR_EDGE } from './config';
-import { blurKernel, heightPerFlake, rimFade, rimFadeGrid } from './drift';
+import {
+  bilinearHeight,
+  blurKernel,
+  heightPerFlake,
+  rimFade,
+  rimFadeGrid,
+} from './drift';
 import { cellCenterOf, cellIndexOf } from './heightmapGrid';
 
 const SAMPLES = 200;
@@ -173,5 +179,62 @@ describe('blurKernel', () => {
     const total = taps.reduce((sum, { weight }) => sum + weight, 0);
 
     expect(total).toBeCloseTo(1, 10);
+  });
+});
+
+describe('bilinearHeight', () => {
+  const makeHeights = () => {
+    const size = faker.number.int({ min: 2, max: 32 });
+    const extent = faker.number.float({ min: 0.1, max: 2 });
+    const heights = Float32Array.from({ length: size * size }, () =>
+      faker.number.float({ min: 0, max: 1 }),
+    );
+    return { size, extent, heights };
+  };
+
+  const randomPoint = (extent: number) => ({
+    x: faker.number.float({ min: -1.5 * extent, max: 1.5 * extent }),
+    z: faker.number.float({ min: -1.5 * extent, max: 1.5 * extent }),
+  });
+
+  it('returns the cell value at every cell centre', () => {
+    const { size, extent, heights } = makeHeights();
+
+    const misses = Array.from(heights).filter((h, index) => {
+      const { x, z } = cellCenterOf(index, size, extent);
+      return Math.abs(bilinearHeight(heights, x, z, size, extent) - h) > 1e-6;
+    });
+
+    expect(misses).toEqual([]);
+  });
+
+  it('stays within the grid range for any point, inside or out', () => {
+    const { size, extent, heights } = makeHeights();
+    const [lo, hi] = [Math.min(...heights), Math.max(...heights)];
+    const points = Array.from({ length: SAMPLES }, () => randomPoint(extent));
+
+    const values = points.map(({ x, z }) =>
+      bilinearHeight(heights, x, z, size, extent),
+    );
+
+    expect(values.filter((v) => v < lo - 1e-6 || v > hi + 1e-6)).toEqual([]);
+  });
+
+  it('has no steps along a fine walk across the whole grid', () => {
+    const { size, extent, heights } = makeHeights();
+    const STEPS_PER_CELL = 100;
+    const stepCount = size * STEPS_PER_CELL;
+    const direction = faker.helpers.arrayElement([1, -1]);
+
+    const walk = Array.from({ length: stepCount + 1 }, (_, i) => {
+      const t = -extent + (2 * extent * i) / stepCount;
+      return bilinearHeight(heights, t, direction * t, size, extent);
+    });
+
+    // Heights lie in [0, 1], so one step moves at most ~2 / STEPS_PER_CELL.
+    const jumps = walk.filter(
+      (h, i) => i > 0 && Math.abs(h - walk[i - 1]) > 0.05,
+    );
+    expect(jumps).toEqual([]);
   });
 });
