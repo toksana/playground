@@ -9,7 +9,7 @@ export const FLAKE_SIZE = 0.005;
 // Flake centres stay this far from the origin, so flakes never cut the glass.
 export const SNOW_WALL_RADIUS = GLOBE_RADIUS - FLAKE_SIZE;
 
-// Flat floor until the heightmap drifts land (slice 4).
+// The flat floor the drift grows on.
 export const FLOOR_Y = -0.55;
 
 // Where the floor plane meets the wall sphere.
@@ -45,3 +45,22 @@ export const MAX_STEP_SECONDS = 1 / 20;
 // Values of the per-flake state buffer.
 export const FLAKE_FALLING = 0;
 export const FLAKE_RESTING = 1;
+
+// Drift heightmap: the square grid covers the floor disc.
+export const HEIGHTMAP_EXTENT = FLOOR_RADIUS;
+
+// Snow volume when every flake lies on the floor, whatever the particle
+// count: about 0.05 of drift on average over the disc.
+export const DRIFT_VOLUME = 0.11;
+
+// Caps a cell where many flakes pile up, so the drift never fills the globe.
+export const MAX_DRIFT_HEIGHT = 0.18;
+
+// Near the glass the drift sinks to the floor over this share of the radius,
+// so the raised snow never pokes through the sphere.
+export const DRIFT_RIM_FADE = 0.12;
+
+// 3×3 smoothing kernel of the blur pass; the weights sum to 1.
+export const BLUR_CENTER = 4 / 16;
+export const BLUR_EDGE = 2 / 16;
+export const BLUR_CORNER = 1 / 16;
