@@ -1,7 +1,7 @@
 'use client';
 
 import { useShake } from '@/lib/input/useShake';
-import { useHeightmap } from '@/lib/snow/useHeightmap';
+import { useDrift } from '@/lib/snow/useDrift';
 import { PlaceholderGlobe } from './PlaceholderGlobe';
 import { SceneLights } from './SceneLights';
 import { SnowGround } from './SnowGround';
@@ -9,7 +9,7 @@ import { SnowParticles } from './SnowParticles';
 
 interface SnowGlobeSceneProps {
   particleCount: number;
-  // Cells per side of the drift; null = no real drift (WebGL fallback).
+  // Cells per side of the drift heightmap; null = fake drift (WebGL fallback).
   heightmapSize: number | null;
 }
 
@@ -19,18 +19,14 @@ export const SnowGlobeScene = ({
   heightmapSize,
 }: SnowGlobeSceneProps) => {
   const energy = useShake();
-  const heightmap = useHeightmap(heightmapSize, particleCount);
+  const drift = useDrift(heightmapSize, particleCount);
 
   return (
     <>
       <SceneLights />
       <PlaceholderGlobe />
-      <SnowGround heightmap={heightmap} />
-      <SnowParticles
-        count={particleCount}
-        heightmap={heightmap}
-        energy={energy}
-      />
+      <SnowGround field={drift.field} />
+      <SnowParticles count={particleCount} drift={drift} energy={energy} />
     </>
   );
 };

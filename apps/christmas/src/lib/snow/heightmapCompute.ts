@@ -23,7 +23,6 @@ import {
   DRIFT_VOLUME,
   FLAKE_RESTING,
   FLOOR_RADIUS,
-  FLOOR_Y,
   HEIGHTMAP_EXTENT,
   MAX_DRIFT_HEIGHT,
 } from './config';
@@ -99,13 +98,6 @@ export const driftHeightAt = (
   const far = mix(at(c0, r1), at(c1, r1), u.sub(c0));
   return mix(near, far, v.sub(r0));
 };
-
-// Top of the drift under (x, z), in world y.
-export const driftSurfaceAt = (
-  heightmap: Heightmap,
-  x: Node<'float'>,
-  z: Node<'float'>,
-): Node<'float'> => driftHeightAt(heightmap, x, z).add(FLOOR_Y);
 
 const createClearPass = (
   counts: StorageBufferNode<'uint'>,

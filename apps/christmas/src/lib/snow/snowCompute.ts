@@ -41,7 +41,8 @@ import {
   SWIRL_SPEED,
   WALL_RESTITUTION,
 } from './config';
-import { createAccumulatePass, driftSurfaceAt } from './heightmapCompute';
+import type { Drift, DriftField } from './driftField';
+import { createAccumulatePass } from './heightmapCompute';
 import type { Heightmap } from './heightmapCompute';
 
 // hash() works on uints: each per-flake random value reads hash(index + salt).
@@ -136,15 +137,13 @@ const bounceOffWall = (position: Node<'vec3'>, velocity: Node<'vec3'>) => {
   });
 };
 
-// World y of the snow surface under a point: the drift, or the bare floor.
+// World y of the snow surface under a point.
 type SurfaceAt = (position: Node<'vec3'>) => Node<'float'>;
 
-const flatFloor: SurfaceAt = () => float(FLOOR_Y);
-
-const surfaceOf = (heightmap: Heightmap | null): SurfaceAt =>
-  heightmap === null
-    ? flatFloor
-    : (position) => driftSurfaceAt(heightmap, position.x, position.z);
+const surfaceOf =
+  ({ heightAt }: DriftField): SurfaceAt =>
+  (position) =>
+    heightAt(position.x, position.z).add(FLOOR_Y);
 
 // A resting flake sits on the surface, a little jittered so the layer
 // doesn't look printed. The drift fades to 0 at the glass, so a flake raised
@@ -256,6 +255,7 @@ const createStep = (
   init: ComputeNode,
   passes: ComputeNode[],
   uniforms: SnowUniforms,
+  drift: Drift,
 ): SnowSimulation['step'] => {
   let isSpawned = false;
   return (renderer, energy, deltaSeconds) => {
@@ -267,15 +267,16 @@ const createStep = (
     uniforms.energy.value = energy;
     uniforms.delta.value = clamped;
     uniforms.time.value += clamped;
+    drift.step(energy, clamped);
     passes.forEach((pass) => renderer.compute(pass));
   };
 };
 
-// `heightmap` = null: flakes rest on the flat floor (the WebGL fallback has
-// no atomics). The heightmap's own passes are disposed by its owner.
+// Flakes rest on `drift`'s surface and, with a heightmap, build it. The
+// drift's own passes are disposed by its owner.
 export const createSnowSimulation = (
   count: number,
-  heightmap: Heightmap | null,
+  drift: Drift,
 ): SnowSimulation => {
   const buffers: SnowBuffers = {
     positions: instancedArray(count, 'vec3'),
@@ -291,19 +292,19 @@ export const createSnowSimulation = (
   const update = createUpdatePass(
     buffers,
     uniforms,
-    surfaceOf(heightmap),
+    surfaceOf(drift.field),
     count,
   );
-  const drift = createDriftPasses(heightmap, buffers, count);
-  const passes = [...drift.before, update, ...drift.after];
+  const driftPasses = createDriftPasses(drift.heightmap, buffers, count);
+  const passes = [...driftPasses.before, update, ...driftPasses.after];
   return {
     count,
     positions: buffers.positions,
-    step: createStep(init, passes, uniforms),
+    step: createStep(init, passes, uniforms, drift),
     dispose: () => {
       init.dispose();
       update.dispose();
-      drift.dispose();
+      driftPasses.dispose();
     },
   };
 };
