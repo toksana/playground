@@ -42,6 +42,7 @@ import {
   WALL_RESTITUTION,
 } from './config';
 import type { Drift, DriftField } from './driftField';
+import { exposureAt, liftChanceNode } from './erosionCompute';
 import { createAccumulatePass } from './heightmapCompute';
 import type { Heightmap } from './heightmapCompute';
 
@@ -168,13 +169,15 @@ const landOnSurface = (
   });
 };
 
-// A shake lifts the share of resting flakes that its energy reaches.
+// A shake lifts a resting flake with `chance`; the flake leaves faster the
+// harder the shake.
 const liftIfShaken = (
   velocity: Node<'vec3'>,
   state: Node<'float'>,
   energy: Node<'float'>,
+  chance: Node<'float'>,
 ) => {
-  If(random(SALT.liftThreshold).lessThan(energy), () => {
+  If(random(SALT.liftThreshold).lessThan(chance), () => {
     const up = mix(LIFT_SPEED_MIN, LIFT_SPEED_MAX, random(SALT.liftSpeed));
     const sway = random(SALT.liftSway).sub(0.5).mul(up);
     velocity.assign(vec3(sway, up.mul(energy), sway.negate()));
@@ -198,21 +201,37 @@ const createInitPass = (
     states.element(instanceIndex).assign(FLAKE_FALLING);
   })().compute(count);
 
-// Resting flakes may be lifted, or ride the drift as it changes; falling
+// Erosion: the more exposed the flake's spot, the likelier a shake lifts it.
+// A calm globe skips the drift reads.
+const erodeIfShaken = (
+  position: Node<'vec3'>,
+  velocity: Node<'vec3'>,
+  state: Node<'float'>,
+  energy: Node<'float'>,
+  field: DriftField,
+) => {
+  If(energy.greaterThan(0), () => {
+    const chance = liftChanceNode(energy, exposureAt(field, position));
+    liftIfShaken(velocity, state, energy, chance);
+  });
+};
+
+// Resting flakes may be eroded, or ride the drift as it changes; falling
 // ones move, bounce and may land.
 const createUpdatePass = (
   { positions, velocities, states }: SnowBuffers,
   uniforms: SnowUniforms,
-  surfaceAt: SurfaceAt,
+  field: DriftField,
   count: number,
 ): ComputeNode =>
   Fn(() => {
     const position = positions.element(instanceIndex).toVar();
     const velocity = velocities.element(instanceIndex).toVar();
     const state = states.element(instanceIndex).toVar();
+    const surfaceAt = surfaceOf(field);
 
     If(state.equal(FLAKE_RESTING), () => {
-      liftIfShaken(velocity, state, uniforms.energy);
+      erodeIfShaken(position, velocity, state, uniforms.energy, field);
       If(state.equal(FLAKE_RESTING), () => {
         restOnSurface(position, surfaceAt);
       });
@@ -289,12 +308,7 @@ export const createSnowSimulation = (
     time: uniform(0),
   };
   const init = createInitPass(buffers, count);
-  const update = createUpdatePass(
-    buffers,
-    uniforms,
-    surfaceOf(drift.field),
-    count,
-  );
+  const update = createUpdatePass(buffers, uniforms, drift.field, count);
   const driftPasses = createDriftPasses(drift.heightmap, buffers, count);
   const passes = [...driftPasses.before, update, ...driftPasses.after];
   return {
