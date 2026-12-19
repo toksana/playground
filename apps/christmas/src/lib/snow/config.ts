@@ -64,3 +64,7 @@ export const DRIFT_RIM_FADE = 0.12;
 export const BLUR_CENTER = 4 / 16;
 export const BLUR_EDGE = 2 / 16;
 export const BLUR_CORNER = 1 / 16;
+
+// Times the kernel runs per frame: three binomial blurs spread a bump over
+// about three cells, enough to hide ~1.5 flakes per cell of count noise.
+export const BLUR_PASSES = 3;

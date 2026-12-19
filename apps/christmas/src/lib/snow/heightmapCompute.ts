@@ -17,6 +17,7 @@ import {
   BLUR_CENTER,
   BLUR_CORNER,
   BLUR_EDGE,
+  BLUR_PASSES,
   DRIFT_RIM_FADE,
   DRIFT_VOLUME,
   FLAKE_RESTING,
@@ -36,12 +37,9 @@ export interface Heightmap {
   counts: StorageBufferNode<'uint'>;
   // Smoothed drift height above FLOOR_Y per cell, read by flakes and ground.
   heights: StorageBufferNode<'float'>;
-  // Static rimFade per cell, so the drift sinks to the floor at the glass.
-  rim: StorageBufferNode<'float'>;
-  // Height one resting flake adds to its cell.
-  perFlake: number;
   clear: ComputeNode;
-  blur: ComputeNode;
+  // BLUR_PASSES passes in order: counts → … → heights.
+  smooth: ComputeNode[];
   dispose: () => void;
 }
 
@@ -100,25 +98,69 @@ const neighbourIndex = (
     size,
   );
 
-// Weighted 3×3 sum of flake counts → height, capped and faded at the rim.
+type ReadCell = (index: Node<'uint'>) => Node<'float'>;
+type FinishCell = (sum: Node<'float'>) => Node<'float'>;
+
+// Weighted 3×3 sum of `read` around each cell, written to `target`.
 const createBlurPass = (
-  { counts, heights, rim }: Pick<Heightmap, 'counts' | 'heights' | 'rim'>,
+  read: ReadCell,
+  target: StorageBufferNode<'float'>,
+  finish: FinishCell,
   size: number,
-  perFlake: number,
 ): ComputeNode =>
   Fn(() => {
     const col = float(instanceIndex.mod(size)).toConst();
     const row = float(instanceIndex.div(size)).toConst();
-    const flakes = BLUR_TAPS.reduce<Node<'float'>>((sum, tap) => {
-      const index = neighbourIndex(col, row, tap, size);
-      const count = atomicLoad(counts.element(index)).toVar();
-      return sum.add(float(count).mul(tap.weight));
-    }, float(0));
-    const height = min(flakes.mul(perFlake), MAX_DRIFT_HEIGHT);
-    heights
-      .element(instanceIndex)
-      .assign(height.mul(rim.element(instanceIndex)));
+    const sum = BLUR_TAPS.reduce<Node<'float'>>(
+      (acc, tap) =>
+        acc.add(read(neighbourIndex(col, row, tap, size)).mul(tap.weight)),
+      float(0),
+    );
+    target.element(instanceIndex).assign(finish(sum));
   })().compute(size * size);
+
+const readBuffer =
+  (buffer: StorageBufferNode<'float'>): ReadCell =>
+  (index) =>
+    buffer.element(index);
+
+const keepSum: FinishCell = (sum) => sum;
+
+// One flake count is noisy at ~1.5 flakes per cell, so the counts go through
+// several blurs, ping-ponging between two scratch buffers. The first pass
+// turns counts into heights; the last caps them and fades them at the rim.
+const createSmoothPasses = (
+  counts: StorageBufferNode<'uint'>,
+  heights: StorageBufferNode<'float'>,
+  size: number,
+  perFlake: number,
+): ComputeNode[] => {
+  const cells = size * size;
+  const scratch = [
+    instancedArray(cells, 'float'),
+    instancedArray(cells, 'float'),
+  ];
+  const rim = instancedArray(
+    rimFadeGrid(size, HEIGHTMAP_EXTENT, FLOOR_RADIUS, DRIFT_RIM_FADE),
+    'float',
+  ).toReadOnly();
+  const readCounts: ReadCell = (index) =>
+    float(atomicLoad(counts.element(index)).toVar()).mul(perFlake);
+  const finishHeights: FinishCell = (sum) =>
+    min(sum, MAX_DRIFT_HEIGHT).mul(rim.element(instanceIndex));
+  const last = BLUR_PASSES - 1;
+  const targets = Array.from({ length: BLUR_PASSES }, (_, i) =>
+    i === last ? heights : scratch[i % 2],
+  );
+  return targets.map((target, i) =>
+    createBlurPass(
+      i === 0 ? readCounts : readBuffer(targets[i - 1]),
+      target,
+      i === last ? finishHeights : keepSum,
+      size,
+    ),
+  );
+};
 
 export const createHeightmap = (
   size: number,
@@ -126,10 +168,6 @@ export const createHeightmap = (
 ): Heightmap => {
   const counts = instancedArray(size * size, 'uint').toAtomic();
   const heights = instancedArray(size * size, 'float');
-  const rim = instancedArray(
-    rimFadeGrid(size, HEIGHTMAP_EXTENT, FLOOR_RADIUS, DRIFT_RIM_FADE),
-    'float',
-  ).toReadOnly();
   const perFlake = heightPerFlake(
     DRIFT_VOLUME,
     particleCount,
@@ -137,18 +175,16 @@ export const createHeightmap = (
     HEIGHTMAP_EXTENT,
   );
   const clear = createClearPass(counts, size);
-  const blur = createBlurPass({ counts, heights, rim }, size, perFlake);
+  const smooth = createSmoothPasses(counts, heights, size, perFlake);
   return {
     size,
     counts,
     heights,
-    rim,
-    perFlake,
     clear,
-    blur,
+    smooth,
     dispose: () => {
       clear.dispose();
-      blur.dispose();
+      smooth.forEach((pass) => pass.dispose());
     },
   };
 };

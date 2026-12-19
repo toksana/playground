@@ -247,7 +247,7 @@ const createDriftPasses = (
   const accumulate = createAccumulatePass(heightmap, positions, states, count);
   return {
     before: [heightmap.clear],
-    after: [accumulate, heightmap.blur],
+    after: [accumulate, ...heightmap.smooth],
     dispose: () => accumulate.dispose(),
   };
 };
