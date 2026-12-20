@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 import type { RefObject } from 'react';
 import type { Group } from 'three/webgpu';
+import type { ShakeState } from '@/lib/input/shakeImpulse';
 import type { GlobeCharacterComponent } from '@/lib/santa/characterSlot';
 import { SANTA_FEET } from '@/lib/santa/config';
 import type { SantaRig } from '@/lib/santa/rig';
@@ -13,7 +14,7 @@ interface GlobeCharacterProps {
   Character: GlobeCharacterComponent;
   // Stepped here every frame; the snow reads it for collisions.
   rigRef: RefObject<SantaRig>;
-  energy: RefObject<number>;
+  shake: RefObject<ShakeState>;
 }
 
 // Stands a character on the globe's floor, in the centre, rocks it with
@@ -21,12 +22,12 @@ interface GlobeCharacterProps {
 export const GlobeCharacter = ({
   Character,
   rigRef,
-  energy,
+  shake,
 }: GlobeCharacterProps) => {
   const pivotRef = useRef<Group>(null);
   const hatRef = useRef<Group>(null);
   const snowCover = useMemo(() => createSnowCoverUniform(), []);
-  useSantaRig(rigRef, energy, { pivotRef, hatRef }, snowCover.set);
+  useSantaRig(rigRef, shake, { pivotRef, hatRef }, snowCover.set);
 
   return (
     <group position={[SANTA_FEET.x, SANTA_FEET.y, SANTA_FEET.z]}>

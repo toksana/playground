@@ -1,36 +1,34 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import type { RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { addImpulse, decayEnergy, KEY_IMPULSE } from './shakeImpulse';
+import type { Vec2 } from '@/lib/santa/spring';
+import { applyImpulse, decayShake, SHAKE_AT_REST } from './shakeImpulse';
+import type { Impulse, ShakeState } from './shakeImpulse';
+import { useDragShake } from './useDragShake';
+import { useKeyShake } from './useKeyShake';
+import { useMotionShake } from './useMotionShake';
+import { useStartShake } from './useStartShake';
 
-const SHAKE_KEY = ' ';
-
-// Space belongs to a focused control (button, link, field) when there is
-// one; it shakes only when focus is on the page itself or the canvas.
-const isShakeTarget = (target: EventTarget | null): boolean =>
-  target === document.body || target instanceof HTMLCanvasElement;
-
-// Shake energy in a ref: read every frame, never React state.
-// Space adds an impulse (held = key repeat keeps shaking); slice 9 adds
-// DeviceMotion and drag. Must be called inside <Canvas>.
-export const useShake = (): RefObject<number> => {
-  const energy = useRef(0);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== SHAKE_KEY || !isShakeTarget(event.target)) return;
-      event.preventDefault();
-      energy.current = addImpulse(energy.current, KEY_IMPULSE);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+// The one shake state snow, Santa and sound read, in a ref: read every
+// frame, never React state. Space, drag, phone motion and the intro's
+// Shake button feed it; a drag also writes where the globe should tilt
+// into `dragTilt`. Inside <Canvas> only.
+export const useShake = (dragTilt: RefObject<Vec2>): RefObject<ShakeState> => {
+  const shake = useRef<ShakeState>(SHAKE_AT_REST);
+  const apply = useCallback((impulse: Impulse) => {
+    shake.current = applyImpulse(shake.current, impulse);
   }, []);
 
+  useKeyShake(apply);
+  useDragShake(apply, dragTilt);
+  useStartShake(apply);
+  useMotionShake(apply);
+
   useFrame((_, delta) => {
-    energy.current = decayEnergy(energy.current, delta);
+    shake.current = decayShake(shake.current, delta);
   });
 
-  return energy;
+  return shake;
 };

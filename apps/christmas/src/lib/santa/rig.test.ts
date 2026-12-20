@@ -17,7 +17,7 @@ import {
 } from './rig';
 import type { SantaRig } from './rig';
 import { SPRING_AT_REST, springAngle } from './spring';
-import type { Spring2 } from './spring';
+import type { Spring2, Vec2 } from './spring';
 
 const FPS = 60;
 const DT = 1 / FPS;
@@ -32,17 +32,25 @@ const randomSpring = (): Spring2 => ({
 });
 
 // Feeds one energy value per frame; keeps the rig after every frame.
-// `angle` is the random angle offered on each frame.
+// `angle` is the random angle offered on each frame; `direction` the
+// shake's direction on every frame (null = Space-like, no direction).
 const simulate = (
   energies: number[],
   angle: number | (() => number),
   start: SantaRig = createSantaRig(),
+  direction: Vec2 | null = null,
 ): SantaRig[] =>
   energies.reduce<SantaRig[]>((trace, energy) => {
     const randomAngle = typeof angle === 'number' ? angle : angle();
     const previous = trace.at(-1) ?? start;
-    return [...trace, stepSantaRig(previous, { energy, randomAngle }, DT)];
+    const input = { energy, randomAngle, direction };
+    return [...trace, stepSantaRig(previous, input, DT)];
   }, []);
+
+const directionAt = (angle: number): Vec2 => ({
+  x: Math.cos(angle),
+  z: Math.sin(angle),
+});
 
 const frames = (seconds: number, energy: number): number[] =>
   Array.from({ length: Math.round(seconds * FPS) }, () => energy);
@@ -168,6 +176,49 @@ describe('stepSantaRig', () => {
     // Assert
     const first = trace[0].shakeAngle;
     expect(trace.filter((r) => r.shakeAngle !== first)).toEqual([]);
+  });
+
+  it('leans along a directed shake, whatever random angle is offered', () => {
+    // Arrange
+    const angle = randomAngle();
+    const energies = [0.45, ...frames(0.2, 0.3)];
+
+    // Act
+    const trace = simulate(
+      energies,
+      randomAngle,
+      undefined,
+      directionAt(angle),
+    );
+
+    // Assert
+    const peak = trace.reduce((a, b) =>
+      springAngle(b.body) > springAngle(a.body) ? b : a,
+    );
+    const lean = Math.atan2(peak.body.z, peak.body.x);
+    expect(Math.cos(lean - angle)).toBeCloseTo(1, 3);
+  });
+
+  it('turns to a new direction mid-shake', () => {
+    // Arrange
+    const [first, second] = [randomAngle(), randomAngle()];
+    const shaking = simulate(
+      [0.45, 0.6],
+      randomAngle,
+      undefined,
+      directionAt(first),
+    );
+
+    // Act
+    const turned = simulate(
+      [0.8],
+      randomAngle,
+      shaking.at(-1),
+      directionAt(second),
+    );
+
+    // Assert
+    expect(Math.cos(turned[0].shakeAngle - second)).toBeCloseTo(1, 9);
   });
 
   it('stays down while any shaking goes on', () => {

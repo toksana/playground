@@ -6,6 +6,7 @@ import { useGlobeStore } from '@/store/useGlobeStore';
 import { GlobeCanvas } from './GlobeCanvas';
 import { DebugHud } from './ui/DebugHud';
 import { GlobeErrorBoundary } from './ui/GlobeErrorBoundary';
+import { IntroOverlay } from './ui/IntroOverlay';
 import { QualityBadge } from './ui/QualityBadge';
 
 export const Experience = () => {
@@ -26,6 +27,7 @@ export const Experience = () => {
           )}
         </GlobeErrorBoundary>
       )}
+      <IntroOverlay />
     </div>
   );
 };

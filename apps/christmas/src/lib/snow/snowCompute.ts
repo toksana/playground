@@ -16,7 +16,7 @@ import {
   uniform,
   vec3,
 } from 'three/tsl';
-import { Vector4 } from 'three/webgpu';
+import { Vector3, Vector4 } from 'three/webgpu';
 import type {
   ComputeNode,
   Node,
@@ -45,6 +45,7 @@ import {
   SWIRL_FREQUENCY,
   SWIRL_SPEED,
   WALL_RESTITUTION,
+  WIND_SPEED,
 } from './config';
 import type { Drift, DriftField } from './driftField';
 import { exposureAt, liftChanceNode } from './erosionCompute';
@@ -76,6 +77,8 @@ const NO_OBSTACLE = new Vector4(0, 0, 0, -1);
 export interface SnowUniforms {
   // Shake energy in [0, 1].
   energy: UniformNode<'float', number>;
+  // Sideways gust velocity, world units per second.
+  wind: UniformNode<'vec3', Vector3>;
   // Simulation step, already clamped to MAX_STEP_SECONDS.
   delta: UniformNode<'float', number>;
   // Accumulated simulation time: R3F's clock restarts when the tab returns.
@@ -84,13 +87,20 @@ export interface SnowUniforms {
   obstacles: UniformNode<'vec4', Vector4>[];
 }
 
+// What one step needs from the shake: its energy and its horizontal gust
+// (length up to 1, scaled by WIND_SPEED here).
+export interface SnowShake {
+  energy: number;
+  wind: { x: number; z: number };
+}
+
 export interface SnowSimulation {
   count: number;
   positions: StorageBufferNode<'vec3'>;
   // Queues one simulation step; the first call also spawns the flakes.
   step: (
     renderer: WebGPURenderer,
-    energy: number,
+    shake: SnowShake,
     deltaSeconds: number,
   ) => void;
   // Spheres the falling flakes slide off from the next step on; beyond
@@ -128,16 +138,17 @@ const curlNoise = (p: Node<'vec3'>): Node<'vec3'> => {
   ).div(2 * e);
 };
 
-// Velocity relaxes towards terminal fall plus swirl, as in a thick liquid.
+// Velocity relaxes towards terminal fall plus swirl and the shake's gust,
+// as in a thick liquid.
 const relaxVelocity = (
   position: Node<'vec3'>,
   velocity: Node<'vec3'>,
-  { energy, delta, time }: SnowUniforms,
+  { energy, wind, delta, time }: SnowUniforms,
 ): void => {
   const fallSpeed = mix(FALL_SPEED_MIN, FALL_SPEED_MAX, random(SALT.fallSpeed));
   const field = position.mul(SWIRL_FREQUENCY).add(time.mul(SWIRL_DRIFT));
   const swirl = curlNoise(field).mul(energy.add(CALM_SWIRL).mul(SWIRL_SPEED));
-  const target = swirl.add(vec3(0, fallSpeed.negate(), 0));
+  const target = swirl.add(wind).add(vec3(0, fallSpeed.negate(), 0));
   const blend = float(1).sub(exp(delta.mul(-DRAG_PER_SECOND)));
   velocity.assign(mix(velocity, target, blend));
   position.addAssign(velocity.mul(delta));
@@ -316,13 +327,14 @@ const createStep = (
   drift: Drift,
 ): SnowSimulation['step'] => {
   let isSpawned = false;
-  return (renderer, energy, deltaSeconds) => {
+  return (renderer, { energy, wind }, deltaSeconds) => {
     if (!isSpawned) {
       renderer.compute(init);
       isSpawned = true;
     }
     const clamped = Math.min(deltaSeconds, MAX_STEP_SECONDS);
     uniforms.energy.value = energy;
+    uniforms.wind.value.set(wind.x * WIND_SPEED, 0, wind.z * WIND_SPEED);
     uniforms.delta.value = clamped;
     uniforms.time.value += clamped;
     drift.step(energy, clamped);
@@ -357,6 +369,7 @@ export const createSnowSimulation = (
   };
   const uniforms: SnowUniforms = {
     energy: uniform(0),
+    wind: uniform(new Vector3()),
     delta: uniform(0),
     time: uniform(0),
     obstacles: Array.from({ length: MAX_OBSTACLES }, () =>

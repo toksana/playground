@@ -38,8 +38,11 @@ export interface SantaRig {
 
 export interface RigInput {
   energy: number;
-  // A fresh random angle in [0, 2π); used when a new shake starts.
+  // A fresh random angle in [0, 2π); used when a shake with no direction
+  // starts.
   randomAngle: number;
+  // Unit horizontal direction the shake throws him in, or null.
+  direction: Vec2 | null;
 }
 
 const TILT_PARAMS = springParams(TILT_FREQUENCY_HZ, TILT_DAMPING_RATIO);
@@ -98,9 +101,15 @@ export const tiltRate = (spring: Spring2): number => {
   return spring.vx * n.x + spring.vz * n.z;
 };
 
-// A shake starting from calm picks a new direction; it holds until calm.
-const nextShakeAngle = (rig: SantaRig, { energy, randomAngle }: RigInput) =>
-  rig.energy === 0 && energy > 0 ? randomAngle : rig.shakeAngle;
+// A directed shake leans him its way. One with no direction picks a random
+// angle when it starts from calm and holds it until calm.
+const nextShakeAngle = (
+  rig: SantaRig,
+  { energy, randomAngle, direction }: RigInput,
+): number => {
+  if (direction !== null) return Math.atan2(direction.z, direction.x);
+  return rig.energy === 0 && energy > 0 ? randomAngle : rig.shakeAngle;
+};
 
 // Kick, spring towards the target, stop at the ground; the hat follows.
 const moveSpringsOf = (

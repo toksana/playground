@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import type { RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
+import type { ShakeState } from '@/lib/input/shakeImpulse';
 import type { Sphere } from '@/lib/santa/proxySpheres';
 import { FLAKE_SIZE } from '@/lib/snow/config';
 import { createSnowMaterial } from '@/lib/snow/snowMaterial';
@@ -16,7 +17,7 @@ const FLAKE_DETAIL = 0;
 interface SnowParticlesProps {
   count: number;
   drift: Drift;
-  energy: RefObject<number>;
+  shake: RefObject<ShakeState>;
   // Spheres the flakes slide off, read every frame before the step.
   obstacles: () => readonly Sphere[];
 }
@@ -24,7 +25,7 @@ interface SnowParticlesProps {
 export const SnowParticles = ({
   count,
   drift,
-  energy,
+  shake,
   obstacles,
 }: SnowParticlesProps) => {
   // A quality downgrade brings a new count and drift: new buffers and a
@@ -43,7 +44,7 @@ export const SnowParticles = ({
 
   useFrame(({ gl }, delta) => {
     simulation.setObstacles(obstacles());
-    simulation.step(asWebGPURenderer(gl), energy.current, delta);
+    simulation.step(asWebGPURenderer(gl), shake.current, delta);
   });
 
   return (
