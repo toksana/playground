@@ -8,10 +8,10 @@ import { createSantaRig } from '@/lib/santa/rig';
 import type { SantaRig } from '@/lib/santa/rig';
 import { useDrift } from '@/lib/snow/useDrift';
 import { GlobeCharacter } from './GlobeCharacter';
-import { PlaceholderGlobe } from './PlaceholderGlobe';
 import { SceneLights } from './SceneLights';
 import { SnowGround } from './SnowGround';
 import { SnowParticles } from './SnowParticles';
+import { GlassDome } from './globe/GlassDome';
 import { GlobeBase } from './globe/GlobeBase';
 import { Santa } from './santa/Santa';
 import { SANTA_PROXY_SPHERES } from './santa/santaShape';
@@ -37,7 +37,6 @@ export const SnowGlobeScene = ({
   return (
     <>
       <SceneLights />
-      <PlaceholderGlobe />
       <GlobeBase />
       <SnowGround field={drift.field} />
       {/* Before the snow: its frame steps the rig the snow then reads. */}
@@ -48,6 +47,7 @@ export const SnowGlobeScene = ({
         energy={energy}
         obstacles={santaSpheres}
       />
+      <GlassDome />
     </>
   );
 };

@@ -53,3 +53,15 @@ export const PLAQUE_HEIGHT = 0.12;
 // Gap between the plaque and the wood, so they never z-fight.
 export const PLAQUE_STAND_OFF = 0.004;
 export const DEFAULT_PLAQUE_TEXT = 'Merry Christmas';
+
+// Glass shading. Fresnel: how sharply the rim brightens towards grazing.
+export const GLASS_FRESNEL_POWER = 3;
+// Pale icy blue the rim reflects, and how much of it at full grazing.
+export const GLASS_RIM_COLOR = '#cfe3ff';
+export const GLASS_RIM_STRENGTH = 0.55;
+// The moon's highlight: shininess (higher = smaller) and brightness.
+export const GLASS_SHININESS = 600;
+export const GLASS_HIGHLIGHT_STRENGTH = 1.6;
+// Around and down the sphere.
+export const GLASS_WIDTH_SEGMENTS = 96;
+export const GLASS_HEIGHT_SEGMENTS = 64;
