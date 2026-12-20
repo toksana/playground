@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { Accent } from '@playground/shared/experiments';
+import { ACCENT_STYLES } from './accent';
 import { playbackMode } from './demoPlayback';
 
 interface DemoVideoProps {
@@ -9,6 +11,7 @@ interface DemoVideoProps {
   poster: string;
   width: number;
   height: number;
+  accent: Accent;
 }
 
 const play = async (video: HTMLVideoElement): Promise<void> => {
@@ -67,6 +70,7 @@ export const DemoVideo = ({
   poster,
   width,
   height,
+  accent,
 }: DemoVideoProps) => {
   const ref = useRef<HTMLVideoElement>(null);
 
@@ -86,7 +90,7 @@ export const DemoVideo = ({
       width={width}
       height={height}
       aria-hidden="true"
-      className="border-amber/30 h-full w-auto rounded-2xl border object-cover"
+      className={`h-full w-auto rounded-2xl border object-cover ${ACCENT_STYLES[accent].demoBorder}`}
       style={{ aspectRatio: `${width} / ${height}` }}
     >
       <source src={webm} type="video/webm" />

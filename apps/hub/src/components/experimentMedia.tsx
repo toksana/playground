@@ -10,6 +10,7 @@ export const EXPERIMENT_MEDIA: Record<string, () => ReactNode> = {
       poster="/demos/glowkin-poster.jpg"
       width={606}
       height={1316}
+      accent="amber"
     />
   ),
 };
