@@ -2,18 +2,11 @@
 
 import type { RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { Group } from 'three/webgpu';
 import type { ShakeState } from '@/lib/input/shakeImpulse';
+import { applyTilt } from '@/lib/three/applyTilt';
 import type { CharacterRigRefs } from './characterSlot';
 import { stepSantaRig } from './rig';
 import type { SantaRig } from './rig';
-import type { Vec2 } from './spring';
-
-// (x, z) leans him towards +x / +z: a lean along Z is a turn about X, and
-// a lean along X a negative turn about Z.
-const applyTilt = (group: Group | null, tilt: Vec2): void => {
-  group?.rotation.set(tilt.z, 0, -tilt.x);
-};
 
 // The hat is a child of the tilted body, so it gets only the difference.
 const applyPose = (

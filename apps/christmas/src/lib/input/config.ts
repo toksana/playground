@@ -18,3 +18,21 @@ export const MAX_WIND = 1;
 export const WIND_HALF_LIFE_SECONDS = 0.25;
 // Below this length the wind is snapped to an exact 0.
 export const WIND_EPSILON = 0.001;
+
+// Drag. Distances are in "screens": pixels over the viewport's short side,
+// so a phone and a desktop feel the same.
+// Drag speed (screens/s) below which moving the globe doesn't shake it.
+export const DRAG_CALM_SPEED = 0.6;
+// Impulse per screen dragged above that speed.
+export const DRAG_IMPULSE_PER_SCREEN = 1.2;
+// Most impulse one pointer event adds, so one jumpy event can't max it.
+export const DRAG_MAX_IMPULSE = 0.3;
+// Shortest gap assumed between two pointer events.
+export const DRAG_MIN_EVENT_SECONDS = 0.001;
+// Globe tilt (rad) per screen dragged from where the drag started, and the
+// most it tilts.
+export const DRAG_TILT_PER_SCREEN = 0.4;
+export const MAX_DRAG_TILT = 0.1;
+// Spring the globe follows the finger with and rocks back on release.
+export const DRAG_TILT_FREQUENCY_HZ = 2.5;
+export const DRAG_TILT_DAMPING_RATIO = 0.35;

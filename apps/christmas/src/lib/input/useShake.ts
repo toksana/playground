@@ -1,37 +1,25 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import type { RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { KEY_IMPULSE } from './config';
+import type { Vec2 } from '@/lib/santa/spring';
 import { applyImpulse, decayShake, SHAKE_AT_REST } from './shakeImpulse';
 import type { Impulse, ShakeState } from './shakeImpulse';
+import { useDragShake } from './useDragShake';
+import { useKeyShake } from './useKeyShake';
 
-const SHAKE_KEY = ' ';
-
-// Space belongs to a focused control (button, link, field) when there is
-// one; it shakes only when focus is on the page itself or the canvas.
-const isShakeTarget = (target: EventTarget | null): boolean =>
-  target === document.body || target instanceof HTMLCanvasElement;
-
-// Shake state in a ref: read every frame, never React state.
-// Space adds an impulse (held = key repeat keeps shaking); slice 9 adds
-// DeviceMotion and drag. Must be called inside <Canvas>.
-export const useShake = (): RefObject<ShakeState> => {
+// The one shake state snow, Santa and sound read, in a ref: read every
+// frame, never React state. Space and drag feed it; a drag also writes
+// where the globe should tilt into `dragTilt`. Inside <Canvas> only.
+export const useShake = (dragTilt: RefObject<Vec2>): RefObject<ShakeState> => {
   const shake = useRef<ShakeState>(SHAKE_AT_REST);
   const apply = useCallback((impulse: Impulse) => {
     shake.current = applyImpulse(shake.current, impulse);
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== SHAKE_KEY || !isShakeTarget(event.target)) return;
-      event.preventDefault();
-      apply({ strength: KEY_IMPULSE, direction: null });
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [apply]);
+  useKeyShake(apply);
+  useDragShake(apply, dragTilt);
 
   useFrame((_, delta) => {
     shake.current = decayShake(shake.current, delta);

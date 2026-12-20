@@ -6,9 +6,11 @@ import { SANTA_FEET } from '@/lib/santa/config';
 import { proxySpheresAt } from '@/lib/santa/proxySpheres';
 import { createSantaRig } from '@/lib/santa/rig';
 import type { SantaRig } from '@/lib/santa/rig';
+import type { Vec2 } from '@/lib/santa/spring';
 import { useDrift } from '@/lib/snow/useDrift';
 import { GlobeCharacter } from './GlobeCharacter';
 import { SceneLights } from './SceneLights';
+import { ShakeTilt } from './ShakeTilt';
 import { SnowGround } from './SnowGround';
 import { SnowParticles } from './SnowParticles';
 import { GlassDome } from './globe/GlassDome';
@@ -22,13 +24,15 @@ interface SnowGlobeSceneProps {
   heightmapSize: number | null;
 }
 
-// Owns the shake so snow, Santa (and later sound) share one input,
-// and Santa's rig so the snow slides off him wherever he leans.
+// Owns the shake so snow, Santa (and later sound) share one input, the
+// drag's tilt of the whole globe, and Santa's rig so the snow slides off
+// him wherever he leans.
 export const SnowGlobeScene = ({
   particleCount,
   heightmapSize,
 }: SnowGlobeSceneProps) => {
-  const shake = useShake();
+  const dragTilt = useRef<Vec2>({ x: 0, z: 0 });
+  const shake = useShake(dragTilt);
   const drift = useDrift(heightmapSize, particleCount);
   const santaRigRef = useRef<SantaRig>(createSantaRig());
   const santaSpheres = () =>
@@ -37,17 +41,19 @@ export const SnowGlobeScene = ({
   return (
     <>
       <SceneLights />
-      <GlobeBase />
-      <SnowGround field={drift.field} />
-      {/* Before the snow: its frame steps the rig the snow then reads. */}
-      <GlobeCharacter Character={Santa} rigRef={santaRigRef} shake={shake} />
-      <SnowParticles
-        count={particleCount}
-        drift={drift}
-        shake={shake}
-        obstacles={santaSpheres}
-      />
-      <GlassDome />
+      <ShakeTilt target={dragTilt}>
+        <GlobeBase />
+        <SnowGround field={drift.field} />
+        {/* Before the snow: its frame steps the rig the snow then reads. */}
+        <GlobeCharacter Character={Santa} rigRef={santaRigRef} shake={shake} />
+        <SnowParticles
+          count={particleCount}
+          drift={drift}
+          shake={shake}
+          obstacles={santaSpheres}
+        />
+        <GlassDome />
+      </ShakeTilt>
     </>
   );
 };
