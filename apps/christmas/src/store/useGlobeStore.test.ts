@@ -80,6 +80,35 @@ describe('useGlobeStore', () => {
   });
 });
 
+describe('intro and motion', () => {
+  it('starts in the intro with motion off', () => {
+    const { phase, isMotionOn } = useGlobeStore.getState();
+
+    expect(phase).toBe('intro');
+    expect(isMotionOn).toBe(false);
+  });
+
+  it('plays after start', () => {
+    useGlobeStore.getState().start();
+
+    expect(useGlobeStore.getState().phase).toBe('playing');
+  });
+
+  it('turns motion on only when the browser allows it', () => {
+    const cases = (
+      ['granted', 'denied', 'not-needed', 'unsupported'] as const
+    ).map((access) => {
+      useGlobeStore.getState().setMotionAccess(access);
+      return { access, isMotionOn: useGlobeStore.getState().isMotionOn };
+    });
+
+    expect(cases.filter((c) => c.isMotionOn).map((c) => c.access)).toEqual([
+      'granted',
+      'not-needed',
+    ]);
+  });
+});
+
 describe('selectCanDowngrade', () => {
   it('is true only for auto quality that has a lower WebGPU level', () => {
     const cases = QUALITY_LEVELS.flatMap((level) =>
