@@ -18,7 +18,7 @@ export const MuteButton = () => {
       aria-label={muted ? 'Unmute sound' : 'Mute sound'}
       aria-pressed={muted}
       onClick={toggleMuted}
-      className="fixed top-[max(1rem,env(safe-area-inset-top))] right-4 grid size-11 place-items-center rounded-full border border-(--accent)/30 bg-black/40 text-(--accent) backdrop-blur transition-colors select-none active:bg-(--accent)/20"
+      className="fixed top-[max(1rem,env(safe-area-inset-top))] right-4 grid size-11 place-items-center rounded-full border border-(--accent)/30 bg-black/40 text-(--accent) backdrop-blur transition-colors select-none active:bg-(--accent)/20 pointer-coarse:top-[max(2.75rem,calc(env(safe-area-inset-top)+2.5rem))]"
     >
       <svg
         viewBox="0 0 24 24"

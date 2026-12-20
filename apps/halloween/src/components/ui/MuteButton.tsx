@@ -12,7 +12,7 @@ export const MuteButton = () => {
       aria-label={muted ? 'Unmute sound' : 'Mute sound'}
       aria-pressed={muted}
       onClick={toggleMuted}
-      className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 size-11 p-0"
+      className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 size-11 p-0 pointer-coarse:top-[max(2.75rem,calc(env(safe-area-inset-top)+2.5rem))]"
     >
       <svg
         viewBox="0 0 24 24"
