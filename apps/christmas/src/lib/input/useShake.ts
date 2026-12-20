@@ -8,12 +8,13 @@ import { applyImpulse, decayShake, SHAKE_AT_REST } from './shakeImpulse';
 import type { Impulse, ShakeState } from './shakeImpulse';
 import { useDragShake } from './useDragShake';
 import { useKeyShake } from './useKeyShake';
+import { useMotionShake } from './useMotionShake';
 import { useStartShake } from './useStartShake';
 
 // The one shake state snow, Santa and sound read, in a ref: read every
-// frame, never React state. Space, drag and the intro's Shake button feed
-// it; a drag also writes where the globe should tilt into `dragTilt`.
-// Inside <Canvas> only.
+// frame, never React state. Space, drag, phone motion and the intro's
+// Shake button feed it; a drag also writes where the globe should tilt
+// into `dragTilt`. Inside <Canvas> only.
 export const useShake = (dragTilt: RefObject<Vec2>): RefObject<ShakeState> => {
   const shake = useRef<ShakeState>(SHAKE_AT_REST);
   const apply = useCallback((impulse: Impulse) => {
@@ -23,6 +24,7 @@ export const useShake = (dragTilt: RefObject<Vec2>): RefObject<ShakeState> => {
   useKeyShake(apply);
   useDragShake(apply, dragTilt);
   useStartShake(apply);
+  useMotionShake(apply);
 
   useFrame((_, delta) => {
     shake.current = decayShake(shake.current, delta);
