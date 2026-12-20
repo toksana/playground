@@ -22,13 +22,13 @@ interface SnowGlobeSceneProps {
   heightmapSize: number | null;
 }
 
-// Owns the shake energy so snow, Santa (and later sound) share one input,
+// Owns the shake so snow, Santa (and later sound) share one input,
 // and Santa's rig so the snow slides off him wherever he leans.
 export const SnowGlobeScene = ({
   particleCount,
   heightmapSize,
 }: SnowGlobeSceneProps) => {
-  const energy = useShake();
+  const shake = useShake();
   const drift = useDrift(heightmapSize, particleCount);
   const santaRigRef = useRef<SantaRig>(createSantaRig());
   const santaSpheres = () =>
@@ -40,11 +40,11 @@ export const SnowGlobeScene = ({
       <GlobeBase />
       <SnowGround field={drift.field} />
       {/* Before the snow: its frame steps the rig the snow then reads. */}
-      <GlobeCharacter Character={Santa} rigRef={santaRigRef} energy={energy} />
+      <GlobeCharacter Character={Santa} rigRef={santaRigRef} shake={shake} />
       <SnowParticles
         count={particleCount}
         drift={drift}
-        energy={energy}
+        shake={shake}
         obstacles={santaSpheres}
       />
       <GlassDome />
