@@ -33,3 +33,16 @@ export const BASE_RIM_BAND = 0.05;
 export const BASE_COVE_SEGMENTS = 12;
 // Around the axis.
 export const BASE_LATHE_SEGMENTS = 96;
+
+// Camera framing: the box the camera keeps in view, whatever the aspect.
+export const SCENE_TOP_Y = GLASS_RADIUS;
+export const SCENE_BOTTOM_Y = BASE_BOTTOM_Y;
+export const SCENE_CENTER_Y = (SCENE_TOP_Y + SCENE_BOTTOM_Y) / 2;
+export const SCENE_HALF_HEIGHT = (SCENE_TOP_Y - SCENE_BOTTOM_Y) / 2;
+export const SCENE_HALF_WIDTH = BASE_FOOT_RADIUS;
+// The front of the foot is this much closer to the camera than the centre.
+export const SCENE_HALF_DEPTH = BASE_FOOT_RADIUS;
+// Air around the box, as a share of the fitted distance.
+export const FRAME_MARGIN = 1.12;
+// The camera looks down on the globe a little, so the drift shows.
+export const CAMERA_ELEVATION_RADIANS = 0.12;

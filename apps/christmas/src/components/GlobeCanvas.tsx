@@ -10,10 +10,12 @@ import { createRenderer } from '@/lib/three/createRenderer';
 import { NIGHT_SKY } from '@/lib/theme';
 import { usePageVisible } from '@/lib/usePageVisible';
 import { selectCanDowngrade, useGlobeStore } from '@/store/useGlobeStore';
+import { CameraFraming } from './scene/CameraFraming';
 import { FrameBudgetMonitor } from './scene/FrameBudgetMonitor';
 import { SnowGlobeScene } from './scene/SnowGlobeScene';
 
 const MIN_DPR = 1;
+// The position is only a start: CameraFraming moves it to fit the screen.
 const CAMERA = { fov: 35, position: [0, 0.4, 4.5] as const };
 // R3F maps boolean `shadows` to PCFSoftShadowMap, which WebGPURenderer
 // rejects with a warning; an object is assigned as is.
@@ -48,6 +50,7 @@ export const GlobeCanvas = ({ quality }: GlobeCanvasProps) => {
       style={{ touchAction: 'none' }}
     >
       <color attach="background" args={[NIGHT_SKY]} />
+      <CameraFraming />
       {canDowngrade && <FrameBudgetMonitor />}
       <SnowGlobeScene
         particleCount={preset.particleCount}
