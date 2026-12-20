@@ -28,9 +28,12 @@
   </tr>
   <tr>
     <td align="center">❄️</td>
-    <td><strong>Christmas experiment</strong><br />Coming in December.</td>
+    <td>
+      <strong><a href="apps/christmas">Snow Globe</a></strong><br />
+      Shake a snow globe and send it to someone as a card.
+    </td>
     <td>Christmas 2026</td>
-    <td>Coming soon</td>
+    <td><a href="https://playground.oksana.dev/christmas"><strong>Play →</strong></a></td>
   </tr>
   <tr>
     <td align="center">🎆</td>
