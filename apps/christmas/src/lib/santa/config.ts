@@ -1,3 +1,6 @@
+import { FLOOR_Y } from '@/lib/snow/config';
+import type { Vec3 } from './proxySpheres';
+
 // Numbers of the Santa rig. Units: world units, radians and seconds.
 
 // Longest step one spring substep may take, so stiff springs stay stable
@@ -33,3 +36,12 @@ export const FALLEN_ANGLE = 1.4;
 
 // Feet to pompom, in world units: a bit under half the globe's radius.
 export const SANTA_HEIGHT = 0.45;
+
+// Where his feet stand: the centre of the globe's floor.
+export const SANTA_FEET: Vec3 = { x: 0, y: FLOOR_Y, z: 0 };
+
+// Snow on Santa: a cover in [0, 1] that whitens his up-facing surfaces.
+// Calm seconds for the cover to grow from bare to full.
+export const SNOW_COVER_FILL_SECONDS = 10;
+// Cover lost per second at full shake energy; weaker shakes lose less.
+export const SNOW_COVER_SHAKE_OFF_PER_SECOND = 3;

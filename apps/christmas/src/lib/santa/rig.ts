@@ -9,6 +9,7 @@ import {
 } from './config';
 import { nextSantaState, stepCalm } from './santaMachine';
 import type { SantaState } from './santaMachine';
+import { stepSnowCover } from './snowCover';
 import {
   kickSpring,
   SPRING_AT_REST,
@@ -31,6 +32,8 @@ export interface SantaRig {
   shakeAngle: number;
   // Unit tilt direction he fell in.
   fallDirection: Vec2;
+  // Snow lying on him in [0, 1].
+  snowCover: number;
 }
 
 export interface RigInput {
@@ -52,6 +55,7 @@ export const createSantaRig = (): SantaRig => ({
   energy: 0,
   shakeAngle: 0,
   fallDirection: UPRIGHT,
+  snowCover: 0,
 });
 
 // Only rises of energy push; decay doesn't pull him back.
@@ -135,11 +139,14 @@ export const stepSantaRig = (
   const kick = energyKick(rig.energy, input.energy, shakeAngle);
   const springs = moveSpringsOf(rig, kick, deltaSeconds);
   const calmSeconds = stepCalm(rig.calmSeconds, input.energy, deltaSeconds);
+  const next = nextStateOf(rig, springs.body, calmSeconds, input.energy);
+  const { energy } = input;
   return {
     ...springs,
-    ...nextStateOf(rig, springs.body, calmSeconds, input.energy),
+    ...next,
     calmSeconds,
-    energy: input.energy,
+    energy,
     shakeAngle,
+    snowCover: stepSnowCover(rig.snowCover, energy, next.state, deltaSeconds),
   };
 };

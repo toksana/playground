@@ -6,6 +6,7 @@ import {
   GET_UP_CALM_SECONDS,
   KICK_PER_ENERGY,
   SETTLED_ANGLE,
+  SNOW_COVER_FILL_SECONDS,
 } from './config';
 import {
   clampToGround,
@@ -238,5 +239,19 @@ describe('stepSantaRig', () => {
     expect(springAngle(early.body)).toBeLessThan(FALL_ANGLE);
     expect(end?.hat.x).toBeCloseTo(end?.body.x ?? NaN, 3);
     expect(end?.hat.z).toBeCloseTo(end?.body.z ?? NaN, 3);
+  });
+
+  it('gets snowy while calm and loses the snow when he falls', () => {
+    // Arrange
+    const calm = frames(SNOW_COVER_FILL_SECONDS + 1, 0);
+    const energies = [...calm, ...toppleEnergies(), ...frames(0.5, 0.01)];
+
+    // Act
+    const trace = simulate(energies, randomAngle());
+
+    // Assert
+    expect(trace[calm.length - 1].snowCover).toBe(1);
+    expect(trace.at(-1)?.state).toBe('fallen');
+    expect(trace.at(-1)?.snowCover).toBe(0);
   });
 });

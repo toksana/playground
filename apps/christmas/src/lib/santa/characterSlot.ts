@@ -1,5 +1,5 @@
 import type { ComponentType, RefObject } from 'react';
-import type { Group } from 'three/webgpu';
+import type { Group, UniformNode } from 'three/webgpu';
 
 // What a character in the globe hands the rig: a pivot at its feet that
 // tilts the whole body, and a hat (or any top piece) that lags behind.
@@ -8,4 +8,10 @@ export interface CharacterRigRefs {
   hatRef: RefObject<Group | null>;
 }
 
-export type GlobeCharacterComponent = ComponentType<CharacterRigRefs>;
+// What the globe hands a character: the rig refs and how much snow lies
+// on it, in [0, 1], for its materials to show.
+export interface CharacterProps extends CharacterRigRefs {
+  snowCover: UniformNode<'float', number>;
+}
+
+export type GlobeCharacterComponent = ComponentType<CharacterProps>;

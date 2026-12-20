@@ -35,6 +35,13 @@ export const CURL_EPSILON = 0.05;
 // Share of the normal velocity kept after bouncing off the glass.
 export const WALL_RESTITUTION = 0.3;
 
+// Spheres inside the globe (the character's proxies) flakes slide off.
+// Fixed count: the compute pass checks every one, unused ones never hit.
+export const MAX_OBSTACLES = 4;
+// Share of the normal velocity kept after hitting one: barely any, so
+// flakes slide down around it rather than bounce away.
+export const OBSTACLE_RESTITUTION = 0.1;
+
 // Upward speed range of a resting flake kicked up by a shake.
 export const LIFT_SPEED_MIN = 0.4;
 export const LIFT_SPEED_MAX = 1.1;

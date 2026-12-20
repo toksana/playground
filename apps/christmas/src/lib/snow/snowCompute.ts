@@ -8,6 +8,7 @@ import {
   instancedArray,
   instanceIndex,
   max,
+  min,
   mix,
   mx_noise_vec3,
   sin,
@@ -15,6 +16,7 @@ import {
   uniform,
   vec3,
 } from 'three/tsl';
+import { Vector4 } from 'three/webgpu';
 import type {
   ComputeNode,
   Node,
@@ -22,6 +24,7 @@ import type {
   UniformNode,
   WebGPURenderer,
 } from 'three/webgpu';
+import type { Sphere } from '@/lib/santa/proxySpheres';
 import {
   CALM_SWIRL,
   CURL_EPSILON,
@@ -34,7 +37,9 @@ import {
   FLOOR_Y,
   LIFT_SPEED_MAX,
   LIFT_SPEED_MIN,
+  MAX_OBSTACLES,
   MAX_STEP_SECONDS,
+  OBSTACLE_RESTITUTION,
   SNOW_WALL_RADIUS,
   SWIRL_DRIFT,
   SWIRL_FREQUENCY,
@@ -62,6 +67,12 @@ const SALT = {
 
 const TAU = 2 * Math.PI;
 
+// Guards the normal of a flake exactly at a sphere's centre.
+const MIN_DISTANCE = 1e-6;
+
+// An unused obstacle slot: a negative radius no flake is ever inside.
+const NO_OBSTACLE = new Vector4(0, 0, 0, -1);
+
 export interface SnowUniforms {
   // Shake energy in [0, 1].
   energy: UniformNode<'float', number>;
@@ -69,6 +80,8 @@ export interface SnowUniforms {
   delta: UniformNode<'float', number>;
   // Accumulated simulation time: R3F's clock restarts when the tab returns.
   time: UniformNode<'float', number>;
+  // Spheres flakes slide off: centre in xyz, radius in w.
+  obstacles: UniformNode<'vec4', Vector4>[];
 }
 
 export interface SnowSimulation {
@@ -80,6 +93,9 @@ export interface SnowSimulation {
     energy: number,
     deltaSeconds: number,
   ) => void;
+  // Spheres the falling flakes slide off from the next step on; beyond
+  // MAX_OBSTACLES they are ignored.
+  setObstacles: (spheres: readonly Sphere[]) => void;
   // Frees the compute pipelines and bindings. three r186 has no public way to
   // destroy storage buffers: the renderer holds them weakly, so they are
   // collected once the simulation and its material are gone.
@@ -135,6 +151,24 @@ const bounceOffWall = (position: Node<'vec3'>, velocity: Node<'vec3'>) => {
     position.assign(normal.mul(SNOW_WALL_RADIUS));
     const outward = max(velocity.dot(normal), 0);
     velocity.subAssign(normal.mul(outward.mul(1 + WALL_RESTITUTION)));
+  });
+};
+
+// Out of the sphere onto its surface; the inward part of the velocity
+// flips and mostly dies, so the flake slides down around it.
+const slideOffSphere = (
+  position: Node<'vec3'>,
+  velocity: Node<'vec3'>,
+  sphere: Node<'vec4'>,
+) => {
+  const offset = position.sub(sphere.xyz);
+  const distance = offset.length();
+  const reach = sphere.w.add(FLAKE_SIZE);
+  If(distance.lessThan(reach), () => {
+    const normal = offset.div(max(distance, MIN_DISTANCE)).toVar();
+    position.assign(sphere.xyz.add(normal.mul(reach)));
+    const inward = min(velocity.dot(normal), 0);
+    velocity.subAssign(normal.mul(inward.mul(1 + OBSTACLE_RESTITUTION)));
   });
 };
 
@@ -237,6 +271,11 @@ const createUpdatePass = (
       });
     }).Else(() => {
       relaxVelocity(position, velocity, uniforms);
+      // Obstacles first: the glass gets the last word, so a push off a
+      // sphere near the wall never leaves a flake outside the globe.
+      uniforms.obstacles.forEach((sphere) =>
+        slideOffSphere(position, velocity, sphere),
+      );
       bounceOffWall(position, velocity);
       landOnSurface(position, velocity, state, surfaceAt);
     });
@@ -291,6 +330,20 @@ const createStep = (
   };
 };
 
+const createSetObstacles =
+  ({ obstacles }: SnowUniforms): SnowSimulation['setObstacles'] =>
+  (spheres) => {
+    obstacles.forEach((slot, i) => {
+      const sphere = spheres.at(i);
+      if (sphere === undefined) {
+        slot.value.copy(NO_OBSTACLE);
+        return;
+      }
+      const { center, radius } = sphere;
+      slot.value.set(center.x, center.y, center.z, radius);
+    });
+  };
+
 // Flakes rest on `drift`'s surface and, with a heightmap, build it. The
 // drift's own passes are disposed by its owner.
 export const createSnowSimulation = (
@@ -306,6 +359,9 @@ export const createSnowSimulation = (
     energy: uniform(0),
     delta: uniform(0),
     time: uniform(0),
+    obstacles: Array.from({ length: MAX_OBSTACLES }, () =>
+      uniform(NO_OBSTACLE.clone()),
+    ),
   };
   const init = createInitPass(buffers, count);
   const update = createUpdatePass(buffers, uniforms, drift.field, count);
@@ -315,6 +371,7 @@ export const createSnowSimulation = (
     count,
     positions: buffers.positions,
     step: createStep(init, passes, uniforms, drift),
+    setObstacles: createSetObstacles(uniforms),
     dispose: () => {
       init.dispose();
       update.dispose();

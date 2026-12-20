@@ -1,3 +1,6 @@
+import { SANTA_HEIGHT } from '@/lib/santa/config';
+import type { Sphere } from '@/lib/santa/proxySpheres';
+
 // Santa's proportions in model units: feet at 0, about 1.2 to the pompom.
 // Santa.tsx scales the whole figure to SANTA_HEIGHT.
 
@@ -58,5 +61,29 @@ export const POMPOM_RADIUS = 0.045;
 
 export const MODEL_HEIGHT = HAT_Y + HAT_HEIGHT + POMPOM_RADIUS;
 
+export const SANTA_SCALE = SANTA_HEIGHT / MODEL_HEIGHT;
+
 // Left and right copies of the paired parts.
 export const SIDES = [-1, 1] as const;
+
+// Balls the snow slides off, upright, in model units: boots, round body
+// with the arms, head with the beard, hat. They hug the parts loosely, so
+// flakes never show through him.
+const PROXY_SPHERES_MODEL: readonly Sphere[] = [
+  { center: { x: 0, y: 0.1, z: BOOT_Z }, radius: 0.22 },
+  { center: { x: 0, y: BODY_Y + 0.03, z: 0 }, radius: 0.33 },
+  { center: { x: 0, y: HEAD_Y, z: 0.02 }, radius: 0.17 },
+  { center: { x: 0, y: HAT_Y + 0.12, z: 0 }, radius: 0.13 },
+];
+
+// The same balls in world units, relative to his feet.
+export const SANTA_PROXY_SPHERES: readonly Sphere[] = PROXY_SPHERES_MODEL.map(
+  ({ center, radius }) => ({
+    center: {
+      x: center.x * SANTA_SCALE,
+      y: center.y * SANTA_SCALE,
+      z: center.z * SANTA_SCALE,
+    },
+    radius: radius * SANTA_SCALE,
+  }),
+);

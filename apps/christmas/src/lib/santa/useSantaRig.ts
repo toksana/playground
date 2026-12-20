@@ -1,11 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
 import type { RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three/webgpu';
 import type { CharacterRigRefs } from './characterSlot';
-import { createSantaRig, stepSantaRig } from './rig';
+import { stepSantaRig } from './rig';
 import type { SantaRig } from './rig';
 import type { Vec2 } from './spring';
 
@@ -24,20 +23,20 @@ const applyPose = (
   applyTilt(hatRef.current, { x: hat.x - body.x, z: hat.z - body.z });
 };
 
-// Steps the pure rig every frame from the shake energy and poses the
-// character. All state lives in a ref: nothing re-renders per frame.
+// Steps the pure rig in `rigRef` every frame from the shake energy, poses
+// the character and hands on its snow cover. All state lives in refs:
+// nothing re-renders per frame.
 export const useSantaRig = (
+  rigRef: RefObject<SantaRig>,
   energy: RefObject<number>,
   refs: CharacterRigRefs,
-): RefObject<SantaRig> => {
-  const rig = useRef<SantaRig>(createSantaRig());
-
+  setSnowCover: (cover: number) => void,
+): void => {
   useFrame((_, delta) => {
     const randomAngle = Math.random() * 2 * Math.PI;
     const input = { energy: energy.current, randomAngle };
-    rig.current = stepSantaRig(rig.current, input, delta);
-    applyPose(refs, rig.current);
+    rigRef.current = stepSantaRig(rigRef.current, input, delta);
+    applyPose(refs, rigRef.current);
+    setSnowCover(rigRef.current.snowCover);
   });
-
-  return rig;
 };

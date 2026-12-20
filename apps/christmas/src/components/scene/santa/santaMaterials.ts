@@ -1,4 +1,6 @@
 import { MeshStandardNodeMaterial } from 'three/webgpu';
+import type { UniformNode } from 'three/webgpu';
+import { withSnowCover } from './snowMask';
 
 export const DEFAULT_HAT_COLOR = '#c8102e';
 
@@ -27,8 +29,7 @@ export interface SantaMaterials {
 const material = (color: string, roughness: number, metalness = 0) =>
   new MeshStandardNodeMaterial({ color, roughness, metalness });
 
-// One material per colour, shared by every part that wears it.
-export const createSantaMaterials = (hatColor: string): SantaMaterials => ({
+const createBareMaterials = (hatColor: string): SantaMaterials => ({
   suit: material(SUIT_COLOR, CLOTH_ROUGHNESS),
   fur: material(FUR_COLOR, CLOTH_ROUGHNESS),
   leather: material(LEATHER_COLOR, LEATHER_ROUGHNESS),
@@ -36,6 +37,17 @@ export const createSantaMaterials = (hatColor: string): SantaMaterials => ({
   gold: material(GOLD_COLOR, GOLD_ROUGHNESS, GOLD_METALNESS),
   hat: material(hatColor, CLOTH_ROUGHNESS),
 });
+
+// One material per colour, shared by every part that wears it; all of
+// them whiten on top as `snowCover` grows.
+export const createSantaMaterials = (
+  hatColor: string,
+  snowCover: UniformNode<'float', number>,
+): SantaMaterials => {
+  const materials = createBareMaterials(hatColor);
+  Object.values(materials).forEach((m) => withSnowCover(m, snowCover));
+  return materials;
+};
 
 export const disposeSantaMaterials = (materials: SantaMaterials): void => {
   Object.values(materials).forEach((m) => m.dispose());
