@@ -36,7 +36,7 @@ export const SnowGlobeScene = ({
   const shake = useShake(dragTilt);
   const drift = useDrift(heightmapSize, particleCount);
   const santaRigRef = useRef<SantaRig>(createSantaRig());
-  useShakeSound(shake);
+  useShakeSound(shake, santaRigRef);
   const santaSpheres = () =>
     proxySpheresAt(SANTA_PROXY_SPHERES, santaRigRef.current.body, SANTA_FEET);
 

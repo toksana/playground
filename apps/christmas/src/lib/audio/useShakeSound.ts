@@ -4,14 +4,22 @@ import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ShakeState } from '@/lib/input/shakeImpulse';
+import type { SantaRig } from '@/lib/santa/rig';
+import type { SantaState } from '@/lib/santa/santaMachine';
 import { usePageVisible } from '@/lib/usePageVisible';
 import { playChime } from './chime';
 import { createRustle } from './rustle';
 import type { RustleVoice } from './rustle';
 import { audioOut, setSuspended } from './sfx';
-import { CHIME_GATE_AT_REST, rustleLevel, stepChime } from './sfxParams';
+import {
+  CHIME_GATE_AT_REST,
+  rustleLevel,
+  stepChime,
+  thudOnFall,
+} from './sfxParams';
+import { playThud } from './thud';
 
-// Every sound of the globe follows the shake, frame by frame,
+// Every sound of the globe follows the shake and Santa, frame by frame,
 // from refs: nothing here re-renders. Silent until the Shake button has
 // unlocked audio. Inside <Canvas> only.
 
@@ -56,8 +64,23 @@ const useChimeSound = (shake: RefObject<ShakeState>): void => {
   });
 };
 
-export const useShakeSound = (shake: RefObject<ShakeState>): void => {
+const useThudSound = (rigRef: RefObject<SantaRig>): void => {
+  const previousState = useRef<SantaState>('idle');
+  useFrame(() => {
+    const { state } = rigRef.current;
+    const gain = thudOnFall(previousState.current, state);
+    previousState.current = state;
+    const out = audioOut();
+    if (gain !== null && out !== null) playThud(out, gain);
+  });
+};
+
+export const useShakeSound = (
+  shake: RefObject<ShakeState>,
+  santaRig: RefObject<SantaRig>,
+): void => {
   useSuspendWhenHidden();
   useRustleSound(shake);
   useChimeSound(shake);
+  useThudSound(santaRig);
 };
