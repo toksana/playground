@@ -32,11 +32,21 @@ export const coveCurve = (
     };
   });
 
-const COVE_START: ProfilePoint = {
+// Radius of that same cove at height `y`, clamped to its ends.
+export const coveRadiusAt = (
+  from: ProfilePoint,
+  to: ProfilePoint,
+  y: number,
+): number => {
+  const cos = Math.min(1, Math.max(0, (to.y - y) / (to.y - from.y)));
+  return from.r - (from.r - to.r) * Math.sqrt(1 - cos ** 2);
+};
+
+export const COVE_START: ProfilePoint = {
   r: BASE_FOOT_RADIUS - BASE_BEVEL,
   y: BASE_BOTTOM_Y + BASE_FOOT_HEIGHT + BASE_BEVEL,
 };
-const COVE_END: ProfilePoint = {
+export const COVE_END: ProfilePoint = {
   r: BASE_RIM_RADIUS,
   y: BASE_TOP_Y - BASE_RIM_BAND,
 };

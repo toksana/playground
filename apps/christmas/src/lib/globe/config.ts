@@ -46,3 +46,10 @@ export const SCENE_HALF_DEPTH = BASE_FOOT_RADIUS;
 export const FRAME_MARGIN = 1.12;
 // The camera looks down on the globe a little, so the drift shows.
 export const CAMERA_ELEVATION_RADIANS = 0.12;
+
+// Plaque: a gold strip curved along the front of the cove.
+export const PLAQUE_WIDTH = 0.5;
+export const PLAQUE_HEIGHT = 0.12;
+// Gap between the plaque and the wood, so they never z-fight.
+export const PLAQUE_STAND_OFF = 0.004;
+export const DEFAULT_PLAQUE_TEXT = 'Merry Christmas';

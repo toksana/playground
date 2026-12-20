@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { LatheGeometry, MeshStandardNodeMaterial, Vector2 } from 'three/webgpu';
 import { BASE_PROFILE } from '@/lib/globe/baseProfile';
 import { BASE_LATHE_SEGMENTS } from '@/lib/globe/config';
+import { Plaque } from './Plaque';
 
 // Dark lacquered wood: deep brown, glossy enough to catch the moon.
 const LACQUER_COLOR = '#4a2414';
@@ -28,5 +29,9 @@ export const GlobeBase = () => {
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
 
-  return <mesh geometry={geometry} material={material} />;
+  return (
+    <mesh geometry={geometry} material={material}>
+      <Plaque />
+    </mesh>
+  );
 };

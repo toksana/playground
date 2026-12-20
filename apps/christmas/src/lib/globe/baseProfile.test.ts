@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 import { FLOOR_RADIUS } from '@/lib/snow/config';
-import { BASE_PROFILE, coveCurve } from './baseProfile';
+import { BASE_PROFILE, coveCurve, coveRadiusAt } from './baseProfile';
 import {
   BASE_BOTTOM_Y,
   BASE_FOOT_RADIUS,
@@ -143,5 +143,41 @@ describe('coveCurve', () => {
 
     // Assert
     expect(points).toHaveLength(segments + 1);
+  });
+});
+
+describe('coveRadiusAt', () => {
+  it('matches every point of the curve at its height', () => {
+    // Arrange
+    const cases = Array.from({ length: SAMPLES }, randomEnds);
+
+    // Act
+    const pairsOfRadii = cases.flatMap(({ from, to, segments }) =>
+      coveCurve(from, to, segments).map((p) => ({
+        expected: p.r,
+        actual: coveRadiusAt(from, to, p.y),
+      })),
+    );
+
+    // Assert
+    pairsOfRadii.forEach(({ expected, actual }) =>
+      expect(actual).toBeCloseTo(expected),
+    );
+  });
+
+  it('clamps to the end radii outside the cove', () => {
+    // Arrange
+    const { from, to } = randomEnds();
+    const beyond = faker.number.float({ min: 0.01, max: 1 });
+
+    // Act
+    const [below, above] = [
+      coveRadiusAt(from, to, from.y - beyond),
+      coveRadiusAt(from, to, to.y + beyond),
+    ];
+
+    // Assert
+    expect(below).toBeCloseTo(from.r);
+    expect(above).toBeCloseTo(to.r);
   });
 });
