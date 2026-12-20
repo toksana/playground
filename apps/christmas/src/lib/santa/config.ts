@@ -1,0 +1,35 @@
+// Numbers of the Santa rig. Units: world units, radians and seconds.
+
+// Longest step one spring substep may take, so stiff springs stay stable
+// on slow frames.
+export const MAX_SPRING_STEP_SECONDS = 1 / 120;
+
+// Tilt (rad) past which a standing Santa counts as wobbling.
+export const WOBBLE_ANGLE = 0.04;
+// A wobbling Santa is still again once below this tilt with no shaking.
+export const SETTLED_ANGLE = 0.01;
+// Tilt past which he can't recover and falls over. Below what one Space
+// press reaches (~0.3), above what quick repeated presses do (~0.7).
+export const FALL_ANGLE = 0.6;
+// Calm seconds a fallen Santa lies before he gets back up.
+export const GET_UP_CALM_SECONDS = 1.5;
+
+// Body tilt spring: a weighted toy that rocks a few times and stands still.
+export const TILT_FREQUENCY_HZ = 1;
+export const TILT_DAMPING_RATIO = 0.2;
+// Getting up he barely overshoots: the normal spring would swing him
+// past FALL_ANGLE on the other side.
+export const GET_UP_DAMPING_RATIO = 0.7;
+
+// Hat spring: follows the body's tilt a little late, so it whips.
+export const HAT_FREQUENCY_HZ = 3;
+export const HAT_DAMPING_RATIO = 0.2;
+
+// Tilt rate (rad/s) one unit of energy rise kicks the body with.
+export const KICK_PER_ENERGY = 6;
+
+// Tilt of Santa lying on the snow; the ground stops him there.
+export const FALLEN_ANGLE = 1.4;
+
+// Feet to pompom, in world units: a bit under half the globe's radius.
+export const SANTA_HEIGHT = 0.45;
