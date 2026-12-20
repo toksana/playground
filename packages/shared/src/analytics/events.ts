@@ -19,6 +19,10 @@ export type EventMap = {
   contact_click: { channel: ContactChannel };
   nav_click: { target: string };
   play_click: { experiment_id: string };
+  card_editor_open: undefined;
+  card_share: { mode: string };
+  card_shake_open: undefined;
+  make_own_card_click: undefined;
 };
 
 export type EventName = keyof EventMap;

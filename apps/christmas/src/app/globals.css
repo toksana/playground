@@ -10,6 +10,25 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* The card's greeting waits for the first shake's snow to fly. */
+  --animate-greeting-in: greeting-in 0.8s ease-out 1.6s both;
+
+  @keyframes greeting-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-greeting-in {
+    animation-name: none;
+  }
 }
 
 html,

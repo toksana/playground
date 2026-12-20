@@ -9,6 +9,11 @@ import { createSantaRig } from '@/lib/santa/rig';
 import type { SantaRig } from '@/lib/santa/rig';
 import type { Vec2 } from '@/lib/santa/spring';
 import { useDrift } from '@/lib/snow/useDrift';
+import {
+  selectHatColor,
+  selectPlaqueText,
+  useGlobeStore,
+} from '@/store/useGlobeStore';
 import { GlobeCharacter } from './GlobeCharacter';
 import { SceneLights } from './SceneLights';
 import { ShakeTilt } from './ShakeTilt';
@@ -27,7 +32,7 @@ interface SnowGlobeSceneProps {
 
 // Owns the shake so snow, Santa and sound share one input, the
 // drag's tilt of the whole globe, and Santa's rig so the snow slides off
-// him wherever he leans.
+// him wherever he leans. The card's name and hat come from the store.
 export const SnowGlobeScene = ({
   particleCount,
   heightmapSize,
@@ -37,6 +42,9 @@ export const SnowGlobeScene = ({
   const drift = useDrift(heightmapSize, particleCount);
   const santaRigRef = useRef<SantaRig>(createSantaRig());
   useShakeSound(shake, santaRigRef);
+  // Strings, so typing in the card rebuilds only when the text changes.
+  const hatColor = useGlobeStore(selectHatColor);
+  const plaqueText = useGlobeStore(selectPlaqueText);
   const santaSpheres = () =>
     proxySpheresAt(SANTA_PROXY_SPHERES, santaRigRef.current.body, SANTA_FEET);
 
@@ -44,10 +52,15 @@ export const SnowGlobeScene = ({
     <>
       <SceneLights />
       <ShakeTilt target={dragTilt}>
-        <GlobeBase />
+        <GlobeBase plaqueText={plaqueText} />
         <SnowGround field={drift.field} />
         {/* Before the snow: its frame steps the rig the snow then reads. */}
-        <GlobeCharacter Character={Santa} rigRef={santaRigRef} shake={shake} />
+        <GlobeCharacter
+          Character={Santa}
+          rigRef={santaRigRef}
+          shake={shake}
+          hatColor={hatColor}
+        />
         <SnowParticles
           count={particleCount}
           drift={drift}

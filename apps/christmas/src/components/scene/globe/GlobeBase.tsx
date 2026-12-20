@@ -22,7 +22,11 @@ const createLacquer = (): MeshStandardNodeMaterial =>
     roughness: LACQUER_ROUGHNESS,
   });
 
-export const GlobeBase = () => {
+interface GlobeBaseProps {
+  plaqueText: string;
+}
+
+export const GlobeBase = ({ plaqueText }: GlobeBaseProps) => {
   const geometry = useMemo(() => createBaseGeometry(), []);
   const material = useMemo(() => createLacquer(), []);
 
@@ -31,7 +35,7 @@ export const GlobeBase = () => {
 
   return (
     <mesh geometry={geometry} material={material}>
-      <Plaque />
+      <Plaque text={plaqueText} />
     </mesh>
   );
 };

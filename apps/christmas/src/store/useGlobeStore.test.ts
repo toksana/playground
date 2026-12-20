@@ -1,7 +1,16 @@
 import { faker } from '@faker-js/faker';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_HAT_COLOR, HAT_COLORS, hatColorOf } from '@/lib/card/palette';
+import { makeCard } from '@/lib/card/testFactories';
+import { DEFAULT_PLAQUE_TEXT } from '@/lib/globe/config';
 import { QUALITY_LEVELS } from '@/lib/quality/presets';
-import { selectCanDowngrade, useGlobeStore } from './useGlobeStore';
+import {
+  EMPTY_CARD,
+  selectCanDowngrade,
+  selectHatColor,
+  selectPlaqueText,
+  useGlobeStore,
+} from './useGlobeStore';
 
 const initialState = useGlobeStore.getInitialState();
 
@@ -129,5 +138,71 @@ describe('selectCanDowngrade', () => {
     const canDowngrade = selectCanDowngrade(state);
 
     expect(canDowngrade).toBe(false);
+  });
+});
+
+describe('useGlobeStore card', () => {
+  it('shows the default plaque and hat without a card', () => {
+    // Act
+    const state = useGlobeStore.getState();
+
+    // Assert
+    expect(state.card).toBeNull();
+    expect(state.isRecipient).toBe(false);
+    expect(selectPlaqueText(state)).toBe(DEFAULT_PLAQUE_TEXT);
+    expect(selectHatColor(state)).toBe(DEFAULT_HAT_COLOR);
+  });
+
+  it('shows a received card on the plaque and the hat', () => {
+    // Arrange
+    const card = makeCard();
+
+    // Act
+    useGlobeStore.getState().initRecipient(card);
+    const state = useGlobeStore.getState();
+
+    // Assert
+    expect(state.isRecipient).toBe(true);
+    expect(selectPlaqueText(state)).toBe(card.to);
+    expect(selectHatColor(state)).toBe(hatColorOf(card.hat));
+  });
+
+  it('opens the editor on an empty draft and keeps it on reopen', () => {
+    // Arrange
+    const draft = makeCard();
+
+    // Act
+    useGlobeStore.getState().openEditor();
+    const opened = useGlobeStore.getState();
+    opened.setCard(draft);
+    opened.closeEditor();
+    useGlobeStore.getState().openEditor();
+    const reopened = useGlobeStore.getState();
+
+    // Assert
+    expect(opened.card).toEqual(EMPTY_CARD);
+    expect(reopened.isEditorOpen).toBe(true);
+    expect(reopened.card).toEqual(draft);
+  });
+
+  it('previews a draft hat at once', () => {
+    // Arrange
+    const hat = faker.number.int({ min: 0, max: HAT_COLORS.length - 1 });
+
+    // Act
+    useGlobeStore.getState().setCard({ ...EMPTY_CARD, hat });
+
+    // Assert
+    expect(selectHatColor(useGlobeStore.getState())).toBe(HAT_COLORS[hat]);
+  });
+
+  it('falls back to the default plaque while the name is blank', () => {
+    // Act
+    useGlobeStore.getState().setCard({ ...makeCard(), to: '   ' });
+
+    // Assert
+    expect(selectPlaqueText(useGlobeStore.getState())).toBe(
+      DEFAULT_PLAQUE_TEXT,
+    );
   });
 });

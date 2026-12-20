@@ -1,20 +1,12 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
+import { DEFAULT_HAT_COLOR } from '@/lib/card/palette';
 import type { CharacterProps } from '@/lib/santa/characterSlot';
 import { SantaBody } from './SantaBody';
 import { SantaHead } from './SantaHead';
-import {
-  createSantaMaterials,
-  DEFAULT_HAT_COLOR,
-  disposeSantaMaterials,
-} from './santaMaterials';
+import { createSantaMaterials, disposeSantaMaterials } from './santaMaterials';
 import { SANTA_SCALE } from './santaShape';
-
-interface SantaProps extends CharacterProps {
-  // Slice 11's card picks it from a palette.
-  hatColor?: string;
-}
 
 // ~17 primitives. The pivot group's origin is at his feet, so tilting it
 // rocks him on the snow.
@@ -23,7 +15,7 @@ export const Santa = ({
   hatRef,
   snowCover,
   hatColor = DEFAULT_HAT_COLOR,
-}: SantaProps) => {
+}: CharacterProps) => {
   const materials = useMemo(
     () => createSantaMaterials(hatColor, snowCover),
     [hatColor, snowCover],

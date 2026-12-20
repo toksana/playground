@@ -1,8 +1,7 @@
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import type { UniformNode } from 'three/webgpu';
+import { DEFAULT_HAT_COLOR } from '@/lib/card/palette';
 import { withSnowCover } from './snowMask';
-
-export const DEFAULT_HAT_COLOR = '#c8102e';
 
 const SUIT_COLOR = DEFAULT_HAT_COLOR;
 const FUR_COLOR = '#f4f1ea';
