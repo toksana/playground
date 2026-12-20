@@ -23,7 +23,8 @@ const useFps = (): number | null => {
   return fps;
 };
 
-// Below the quality badge, same corner and type.
+// Next to the quality badge, same corner and type: below it with a mouse,
+// above it on touch, where both sit at the bottom.
 export const DebugHud = () => {
   const quality = useGlobeStore((s) => s.quality);
   const fps = useFps();
@@ -33,7 +34,7 @@ export const DebugHud = () => {
   return (
     <p
       aria-hidden="true"
-      className="pointer-events-none fixed top-[calc(max(0px,env(safe-area-inset-top))+2.5rem)] right-2 font-mono text-[10px] leading-none tracking-widest text-(--accent) uppercase opacity-60"
+      className="pointer-events-none fixed top-[calc(max(0px,env(safe-area-inset-top))+2.5rem)] right-2 font-mono text-[10px] leading-none tracking-widest text-(--accent) uppercase opacity-60 pointer-coarse:top-auto pointer-coarse:bottom-[calc(max(0px,env(safe-area-inset-bottom))+2.5rem)]"
     >
       {`fps ${fps ?? '–'} · n ${QUALITY_PRESETS[quality].particleCount}`}
     </p>
