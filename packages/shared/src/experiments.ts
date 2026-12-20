@@ -63,10 +63,10 @@ export const EXPERIMENTS: readonly Experiment[] = [
     id: 'christmas',
     monthIndex: 2,
     tag: 'Christmas 2026',
-    title: '[Christmas experiment]',
-    description: 'Coming in December.',
+    title: 'Snow Globe',
+    description: 'Shake a snow globe and send it to someone as a card.',
     accent: 'frost',
-    status: 'soon',
+    status: 'live',
     href: '/christmas',
   },
   {
