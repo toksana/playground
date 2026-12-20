@@ -36,9 +36,6 @@ const LiveArt = ({ experiment }: { experiment: Experiment }) => {
       <div className="absolute top-6 left-6">
         <TagPill experiment={experiment} />
       </div>
-      <span className="bg-amber text-night absolute top-6 right-6 rounded-full px-3 py-1.5 font-mono text-xs font-bold">
-        WIP
-      </span>
       {Media === undefined ? (
         <div className="h-40 w-36 md:h-52 md:w-44">
           <CardIcon experiment={experiment} />
