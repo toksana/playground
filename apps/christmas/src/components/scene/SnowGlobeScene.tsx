@@ -12,6 +12,7 @@ import { PlaceholderGlobe } from './PlaceholderGlobe';
 import { SceneLights } from './SceneLights';
 import { SnowGround } from './SnowGround';
 import { SnowParticles } from './SnowParticles';
+import { GlobeBase } from './globe/GlobeBase';
 import { Santa } from './santa/Santa';
 import { SANTA_PROXY_SPHERES } from './santa/santaShape';
 
@@ -37,6 +38,7 @@ export const SnowGlobeScene = ({
     <>
       <SceneLights />
       <PlaceholderGlobe />
+      <GlobeBase />
       <SnowGround field={drift.field} />
       {/* Before the snow: its frame steps the rig the snow then reads. */}
       <GlobeCharacter Character={Santa} rigRef={santaRigRef} energy={energy} />
