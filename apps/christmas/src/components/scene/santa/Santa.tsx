@@ -8,11 +8,6 @@ import { SantaHead } from './SantaHead';
 import { createSantaMaterials, disposeSantaMaterials } from './santaMaterials';
 import { SANTA_SCALE } from './santaShape';
 
-interface SantaProps extends CharacterProps {
-  // A card picks it from the hat palette.
-  hatColor?: string;
-}
-
 // ~17 primitives. The pivot group's origin is at his feet, so tilting it
 // rocks him on the snow.
 export const Santa = ({
@@ -20,7 +15,7 @@ export const Santa = ({
   hatRef,
   snowCover,
   hatColor = DEFAULT_HAT_COLOR,
-}: SantaProps) => {
+}: CharacterProps) => {
   const materials = useMemo(
     () => createSantaMaterials(hatColor, snowCover),
     [hatColor, snowCover],

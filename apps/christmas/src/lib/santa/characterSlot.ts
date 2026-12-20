@@ -8,10 +8,11 @@ export interface CharacterRigRefs {
   hatRef: RefObject<Group | null>;
 }
 
-// What the globe hands a character: the rig refs and how much snow lies
-// on it, in [0, 1], for its materials to show.
+// What the globe hands a character: the rig refs, how much snow lies
+// on it, in [0, 1], for its materials to show, and the card's hat colour.
 export interface CharacterProps extends CharacterRigRefs {
   snowCover: UniformNode<'float', number>;
+  hatColor?: string;
 }
 
 export type GlobeCharacterComponent = ComponentType<CharacterProps>;

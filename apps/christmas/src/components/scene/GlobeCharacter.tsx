@@ -15,6 +15,7 @@ interface GlobeCharacterProps {
   // Stepped here every frame; the snow reads it for collisions.
   rigRef: RefObject<SantaRig>;
   shake: RefObject<ShakeState>;
+  hatColor: string;
 }
 
 // Stands a character on the globe's floor, in the centre, rocks it with
@@ -23,6 +24,7 @@ export const GlobeCharacter = ({
   Character,
   rigRef,
   shake,
+  hatColor,
 }: GlobeCharacterProps) => {
   const pivotRef = useRef<Group>(null);
   const hatRef = useRef<Group>(null);
@@ -35,6 +37,7 @@ export const GlobeCharacter = ({
         pivotRef={pivotRef}
         hatRef={hatRef}
         snowCover={snowCover.node}
+        hatColor={hatColor}
       />
     </group>
   );
