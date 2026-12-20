@@ -1,6 +1,7 @@
 import { SANTA_HEIGHT } from '@/lib/santa/config';
 import type { MoundShape } from '@/lib/santa/moundProfile';
 import type { Sphere } from '@/lib/santa/proxySpheres';
+import type { PuffOrigin } from '@/lib/santa/snowPuff';
 
 // Santa's proportions in model units: feet at 0, about 1.2 to the pompom.
 // Santa.tsx scales the whole figure to SANTA_HEIGHT.
@@ -76,6 +77,13 @@ export const SANTA_MOUND: MoundShape = {
   baseRadius: MOUND_BASE_RADIUS * SANTA_SCALE,
   topRadius: MOUND_TOP_RADIUS * SANTA_SCALE,
   height: MOUND_TOP_Y * SANTA_SCALE,
+};
+
+// Where the snow puffs off when he shakes it off: a ring round his
+// shoulders, in world units relative to his feet.
+export const SANTA_SHOULDERS: PuffOrigin = {
+  y: ARM_Y * SANTA_SCALE,
+  radius: ARM_OFFSET_X * SANTA_SCALE,
 };
 
 // Left and right copies of the paired parts.

@@ -64,3 +64,18 @@ export const HOP_GRAVITY = 3;
 // The wiggle: turns back and forth this fast, fading to 0 by the end.
 export const SHIVER_FREQUENCY_HZ = 6;
 export const SHIVER_ANGLE = 0.35;
+
+// Snow puff off his shoulders when he shakes it off: small lumps thrown up
+// and out, slowed by the liquid, falling back to the floor.
+export const PUFF_COUNT = 40;
+// Upward and outward launch speeds (world units/s).
+export const PUFF_UP_SPEED_MIN = 0.35;
+export const PUFF_UP_SPEED_MAX = 0.8;
+export const PUFF_OUT_SPEED_MIN = 0.15;
+export const PUFF_OUT_SPEED_MAX = 0.45;
+// Gravity and drag in the liquid: lumps float down rather than drop.
+export const PUFF_GRAVITY = 1.5;
+export const PUFF_DRAG_PER_SECOND = 1.5;
+// Seconds a lump lives before it melts away, if it hasn't landed.
+export const PUFF_LIFE_MIN = 0.6;
+export const PUFF_LIFE_MAX = 1.4;
