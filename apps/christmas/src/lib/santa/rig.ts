@@ -10,6 +10,7 @@ import {
 import { nextSantaState, stepCalm } from './santaMachine';
 import type { SantaState } from './santaMachine';
 import { stepSnowCover } from './snowCover';
+import { stepStateSeconds } from './stateTimer';
 import {
   kickSpring,
   SPRING_AT_REST,
@@ -26,6 +27,8 @@ export interface SantaRig {
   // Hat tilt in world terms; drawn relative to the body.
   hat: Spring2;
   state: SantaState;
+  // Seconds in `state`.
+  stateSeconds: number;
   calmSeconds: number;
   energy: number;
   // Horizontal direction (rad) the current shake pushes him in.
@@ -54,6 +57,7 @@ export const createSantaRig = (): SantaRig => ({
   body: SPRING_AT_REST,
   hat: SPRING_AT_REST,
   state: 'idle',
+  stateSeconds: 0,
   calmSeconds: 0,
   energy: 0,
   shakeAngle: 0,
@@ -132,8 +136,13 @@ const nextStateOf = (
   calmSeconds: number,
   energy: number,
 ): Pick<SantaRig, 'state' | 'fallDirection'> => {
-  const tilt = springAngle(body);
-  const input = { tilt, tiltRate: tiltRate(body), energy, calmSeconds };
+  const input = {
+    tilt: springAngle(body),
+    tiltRate: tiltRate(body),
+    energy,
+    calmSeconds,
+    stateSeconds: rig.stateSeconds,
+  };
   const state = nextSantaState(rig.state, input);
   const fell = state === 'fallen' && rig.state !== 'fallen';
   return { state, fallDirection: fell ? unit(body) : rig.fallDirection };
@@ -150,9 +159,11 @@ export const stepSantaRig = (
   const calmSeconds = stepCalm(rig.calmSeconds, input.energy, deltaSeconds);
   const next = nextStateOf(rig, springs.body, calmSeconds, input.energy);
   const { energy } = input;
+  const changed = next.state !== rig.state;
   return {
     ...springs,
     ...next,
+    stateSeconds: stepStateSeconds(rig.stateSeconds, changed, deltaSeconds),
     calmSeconds,
     energy,
     shakeAngle,

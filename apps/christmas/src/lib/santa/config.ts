@@ -16,6 +16,10 @@ export const SETTLED_ANGLE = 0.01;
 export const FALL_ANGLE = 0.6;
 // Calm seconds a fallen Santa lies before he gets back up.
 export const GET_UP_CALM_SECONDS = 1.5;
+// Calm seconds after which a standing Santa is snowed in up to the waist.
+export const BURY_CALM_SECONDS = 30;
+// How long shaking himself off lasts: the hop and the shiver fit inside.
+export const SHAKE_OFF_SECONDS = 0.9;
 
 // Body tilt spring: a weighted toy that rocks a few times and stands still.
 export const TILT_FREQUENCY_HZ = 1;
