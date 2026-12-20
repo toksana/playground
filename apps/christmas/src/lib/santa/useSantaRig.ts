@@ -24,11 +24,13 @@ const applyPose = (
   applyTilt(hatRef.current, { x: hat.x - body.x, z: hat.z - body.z });
 };
 
-// Steps the pure rig every frame from the shake energy and poses the
-// character. All state lives in a ref: nothing re-renders per frame.
+// Steps the pure rig every frame from the shake energy, poses the
+// character and hands on its snow cover. All state lives in a ref:
+// nothing re-renders per frame.
 export const useSantaRig = (
   energy: RefObject<number>,
   refs: CharacterRigRefs,
+  setSnowCover: (cover: number) => void,
 ): RefObject<SantaRig> => {
   const rig = useRef<SantaRig>(createSantaRig());
 
@@ -37,6 +39,7 @@ export const useSantaRig = (
     const input = { energy: energy.current, randomAngle };
     rig.current = stepSantaRig(rig.current, input, delta);
     applyPose(refs, rig.current);
+    setSnowCover(rig.current.snowCover);
   });
 
   return rig;
