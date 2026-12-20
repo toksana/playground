@@ -5,10 +5,11 @@ import type { RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ShakeState } from '@/lib/input/shakeImpulse';
 import { usePageVisible } from '@/lib/usePageVisible';
+import { playChime } from './chime';
 import { createRustle } from './rustle';
 import type { RustleVoice } from './rustle';
 import { audioOut, setSuspended } from './sfx';
-import { rustleLevel } from './sfxParams';
+import { CHIME_GATE_AT_REST, rustleLevel, stepChime } from './sfxParams';
 
 // Every sound of the globe follows the shake, frame by frame,
 // from refs: nothing here re-renders. Silent until the Shake button has
@@ -36,7 +37,27 @@ const useRustleSound = (shake: RefObject<ShakeState>): void => {
   );
 };
 
+const useChimeSound = (shake: RefObject<ShakeState>): void => {
+  const gate = useRef(CHIME_GATE_AT_REST);
+  const previousEnergy = useRef(0);
+  useFrame((_, delta) => {
+    const { energy } = shake.current;
+    const step = stepChime(
+      gate.current,
+      previousEnergy.current,
+      energy,
+      delta,
+      Math.random(),
+    );
+    gate.current = step.gate;
+    previousEnergy.current = energy;
+    const out = audioOut();
+    if (step.strike !== null && out !== null) playChime(out, step.strike);
+  });
+};
+
 export const useShakeSound = (shake: RefObject<ShakeState>): void => {
   useSuspendWhenHidden();
   useRustleSound(shake);
+  useChimeSound(shake);
 };
