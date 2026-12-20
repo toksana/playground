@@ -21,7 +21,7 @@ export const CardButton = () => {
     <button
       type="button"
       onClick={open}
-      className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 h-11 -translate-x-1/2 rounded-full border border-(--accent)/30 bg-black/40 px-6 text-sm tracking-widest text-(--accent) uppercase backdrop-blur transition-colors select-none active:bg-(--accent)/20"
+      className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 h-11 -translate-x-1/2 rounded-full border border-(--accent)/30 bg-black/40 px-6 text-sm tracking-widest whitespace-nowrap text-(--accent) uppercase backdrop-blur transition-colors select-none active:bg-(--accent)/20"
     >
       Make a card
     </button>

@@ -10,6 +10,17 @@ export const EXPERIMENT_MEDIA: Record<string, () => ReactNode> = {
       poster="/demos/glowkin-poster.jpg"
       width={606}
       height={1316}
+      accent="amber"
+    />
+  ),
+  christmas: () => (
+    <DemoVideo
+      webm="/demos/snow-globe.webm"
+      mp4="/demos/snow-globe.mp4"
+      poster="/demos/snow-globe-poster.jpg"
+      width={404}
+      height={878}
+      accent="frost"
     />
   ),
 };

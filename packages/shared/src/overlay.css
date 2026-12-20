@@ -32,13 +32,11 @@
   bottom: max(0px, env(safe-area-inset-bottom));
 }
 
-/* Touch layouts keep their toolbars along the bottom edge, so the credit moves up. */
+/* Touch layouts keep their toolbars along the bottom edge, so the credit moves
+   up to the top-right corner; apps put their top-right controls below it. */
 @media (pointer: coarse) {
   .pg-overlay-credit {
     top: max(0px, env(safe-area-inset-top));
-    right: auto;
     bottom: auto;
-    left: 50%;
-    transform: translateX(-50%);
   }
 }
