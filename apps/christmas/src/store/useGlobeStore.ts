@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import { DEFAULT_HAT_INDEX, hatColorOf } from '@/lib/card/palette';
+import type { Card } from '@/lib/card/schema';
+import { DEFAULT_PLAQUE_TEXT } from '@/lib/globe/config';
 import { isMotionAllowed } from '@/lib/input/motionPermission';
 import type { MotionAccess } from '@/lib/input/motionPermission';
 import { autoDowngradeOf } from '@/lib/quality/presets';
@@ -28,7 +31,28 @@ interface GlobeState {
   isMotionOn: boolean;
   start: () => void;
   setMotionAccess: (access: MotionAccess) => void;
+  // The sender's draft (text may still be invalid) or the received card.
+  card: Card | null;
+  // True on a /c/<code> page: the card came in a link.
+  isRecipient: boolean;
+  isEditorOpen: boolean;
+  setCard: (card: Card) => void;
+  initRecipient: (card: Card) => void;
+  openEditor: () => void;
+  closeEditor: () => void;
 }
+
+// A draft starts with an empty name and the classic hat.
+export const EMPTY_CARD: Card = { to: '', msg: '', hat: DEFAULT_HAT_INDEX };
+
+export const selectHatColor = (s: GlobeState): string =>
+  hatColorOf(s.card?.hat ?? DEFAULT_HAT_INDEX);
+
+// The plaque shows the name as it is typed, or the default when empty.
+export const selectPlaqueText = (s: GlobeState): string => {
+  const name = s.card?.to.trim() ?? '';
+  return name.length > 0 ? name : DEFAULT_PLAQUE_TEXT;
+};
 
 // The frame budget only matters while auto quality can still step down.
 export const selectCanDowngrade = (s: GlobeState): boolean =>
@@ -60,4 +84,12 @@ export const useGlobeStore = create<GlobeState>()((set) => ({
   isMotionOn: false,
   start: () => set({ phase: 'playing' }),
   setMotionAccess: (access) => set({ isMotionOn: isMotionAllowed(access) }),
+  card: null,
+  isRecipient: false,
+  isEditorOpen: false,
+  setCard: (card) => set({ card }),
+  initRecipient: (card) => set({ card, isRecipient: true }),
+  openEditor: () =>
+    set((s) => ({ isEditorOpen: true, card: s.card ?? EMPTY_CARD })),
+  closeEditor: () => set({ isEditorOpen: false }),
 }));
