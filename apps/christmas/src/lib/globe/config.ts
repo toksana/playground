@@ -65,3 +65,13 @@ export const GLASS_HIGHLIGHT_STRENGTH = 1.6;
 // Around and down the sphere.
 export const GLASS_WIDTH_SEGMENTS = 96;
 export const GLASS_HEIGHT_SEGMENTS = 64;
+
+// Lens: how far (world units) the glass pulls what is behind it towards
+// the centre at the rim; zero facing the camera. Reads as a ball lens
+// magnifying the inside more towards its edge.
+export const GLASS_LENS_STRENGTH = 0.22;
+// Red bends a little less and blue a little more: a faint colour fringe.
+// Flakes are a few pixels wide; much more splits them into RGB dots.
+export const GLASS_CHROMA = 0.02;
+// Cool tint of what is seen through the glass.
+export const GLASS_TINT = '#eef4ff';
