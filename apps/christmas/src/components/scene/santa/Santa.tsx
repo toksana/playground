@@ -1,18 +1,15 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
+import { DEFAULT_HAT_COLOR } from '@/lib/card/palette';
 import type { CharacterProps } from '@/lib/santa/characterSlot';
 import { SantaBody } from './SantaBody';
 import { SantaHead } from './SantaHead';
-import {
-  createSantaMaterials,
-  DEFAULT_HAT_COLOR,
-  disposeSantaMaterials,
-} from './santaMaterials';
+import { createSantaMaterials, disposeSantaMaterials } from './santaMaterials';
 import { SANTA_SCALE } from './santaShape';
 
 interface SantaProps extends CharacterProps {
-  // Slice 11's card picks it from a palette.
+  // A card picks it from the hat palette.
   hatColor?: string;
 }
 
