@@ -6,6 +6,8 @@ import { useQualityDetection } from '@/lib/quality/useQualityDetection';
 import { useAudioStore } from '@/store/useAudioStore';
 import { useGlobeStore } from '@/store/useGlobeStore';
 import { GlobeCanvas } from './GlobeCanvas';
+import { CardButton } from './ui/CardButton';
+import { CardEditor } from './ui/CardEditor';
 import { DebugHud } from './ui/DebugHud';
 import { GlobeErrorBoundary } from './ui/GlobeErrorBoundary';
 import { IntroOverlay } from './ui/IntroOverlay';
@@ -33,6 +35,8 @@ export const Experience = () => {
         </GlobeErrorBoundary>
       )}
       <MuteButton />
+      <CardButton />
+      <CardEditor />
       <IntroOverlay />
     </div>
   );
