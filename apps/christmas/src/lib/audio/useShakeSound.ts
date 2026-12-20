@@ -15,7 +15,7 @@ import {
   CHIME_GATE_AT_REST,
   rustleLevel,
   stepChime,
-  thudOnFall,
+  thudGain,
 } from './sfxParams';
 import { playThud } from './thud';
 
@@ -68,7 +68,7 @@ const useThudSound = (rigRef: RefObject<SantaRig>): void => {
   const previousState = useRef<SantaState>('idle');
   useFrame(() => {
     const { state } = rigRef.current;
-    const gain = thudOnFall(previousState.current, state);
+    const gain = thudGain(previousState.current, state);
     previousState.current = state;
     const out = audioOut();
     if (gain !== null && out !== null) playThud(out, gain);

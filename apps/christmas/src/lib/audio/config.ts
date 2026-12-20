@@ -41,6 +41,8 @@ export const CHIME_ATTACK_SECONDS = 0.004;
 
 // Thud: Santa falling into the snow.
 export const THUD_GAIN = 0.55;
+// Softer thud when Santa bursts out of his snow mound.
+export const SHAKE_OFF_THUD_GAIN = 0.3;
 export const THUD_START_HZ = 110;
 export const THUD_END_HZ = 45;
 export const THUD_SWEEP_SECONDS = 0.25;
