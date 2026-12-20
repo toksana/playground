@@ -55,3 +55,12 @@ export const SNOW_COVER_SHAKE_OFF_PER_SECOND = 3;
 export const MOUND_RISE_SECONDS = 6;
 // Seconds to collapse from full when he shakes it off: almost at once.
 export const MOUND_COLLAPSE_SECONDS = 0.25;
+
+// Shaking himself off: a hop out of the mound and a wiggle about his axis.
+// Upward speed (world units/s) and gravity: about 0.08 high, landing in
+// ~0.47 s, well inside SHAKE_OFF_SECONDS.
+export const HOP_SPEED = 0.7;
+export const HOP_GRAVITY = 3;
+// The wiggle: turns back and forth this fast, fading to 0 by the end.
+export const SHIVER_FREQUENCY_HZ = 6;
+export const SHIVER_ANGLE = 0.35;

@@ -346,6 +346,22 @@ describe('stepSantaRig', () => {
     expect(trace.at(-1)?.mound).toBe(0);
   });
 
+  it('hops and wiggles while shaking off, and lands still', () => {
+    // Arrange
+    const buried = simulate(buryEnergies(), randomAngle()).at(-1);
+    const energies = [0.2, ...frames(SHAKE_OFF_SECONDS + 1, 0)];
+
+    // Act
+    const trace = simulate(energies, randomAngle(), buried);
+
+    // Assert
+    const shakingOff = trace.filter((r) => r.state === 'shakeOff');
+    expect(Math.max(...shakingOff.map((r) => r.hop.y))).toBeGreaterThan(0);
+    expect(shakingOff.some((r) => r.shiver !== 0)).toBe(true);
+    expect(trace.at(-1)?.hop).toEqual({ y: 0, vy: 0 });
+    expect(trace.at(-1)?.shiver).toBe(0);
+  });
+
   it('never falls while shaking it off, however hard the shake', () => {
     // Arrange
     const buried = simulate(buryEnergies(), randomAngle()).at(-1);

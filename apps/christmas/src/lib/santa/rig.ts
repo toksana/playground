@@ -7,6 +7,8 @@ import {
   TILT_DAMPING_RATIO,
   TILT_FREQUENCY_HZ,
 } from './config';
+import { HOP_AT_REST, shiverAngle, startHop, stepHop } from './hop';
+import type { Hop } from './hop';
 import { stepMound } from './mound';
 import { nextSantaState, stepCalm } from './santaMachine';
 import type { SantaState } from './santaMachine';
@@ -40,6 +42,10 @@ export interface SantaRig {
   snowCover: number;
   // Height of the snow mound he is buried in, in [0, 1].
   mound: number;
+  // Hop out of the mound: feet over the floor.
+  hop: Hop;
+  // Wiggle about his own axis while shaking off (rad).
+  shiver: number;
 }
 
 export interface RigInput {
@@ -67,6 +73,8 @@ export const createSantaRig = (): SantaRig => ({
   fallDirection: UPRIGHT,
   snowCover: 0,
   mound: 0,
+  hop: HOP_AT_REST,
+  shiver: 0,
 });
 
 // Only rises of energy push; decay doesn't pull him back.
@@ -152,6 +160,20 @@ const nextStateOf = (
   return { state, fallDirection: fell ? unit(body) : rig.fallDirection };
 };
 
+// Shaking off starts a hop on its first frame; the wiggle runs through it.
+const shakeOffMotionOf = (
+  rig: SantaRig,
+  state: SantaState,
+  stateSeconds: number,
+  deltaSeconds: number,
+): Pick<SantaRig, 'hop' | 'shiver'> => {
+  const started = state === 'shakeOff' && rig.state !== 'shakeOff';
+  return {
+    hop: started ? startHop() : stepHop(rig.hop, deltaSeconds),
+    shiver: state === 'shakeOff' ? shiverAngle(stateSeconds) : 0,
+  };
+};
+
 export const stepSantaRig = (
   rig: SantaRig,
   input: RigInput,
@@ -164,10 +186,16 @@ export const stepSantaRig = (
   const next = nextStateOf(rig, springs.body, calmSeconds, input.energy);
   const { energy } = input;
   const changed = next.state !== rig.state;
+  const stateSeconds = stepStateSeconds(
+    rig.stateSeconds,
+    changed,
+    deltaSeconds,
+  );
   return {
     ...springs,
     ...next,
-    stateSeconds: stepStateSeconds(rig.stateSeconds, changed, deltaSeconds),
+    ...shakeOffMotionOf(rig, next.state, stateSeconds, deltaSeconds),
+    stateSeconds,
     calmSeconds,
     energy,
     shakeAngle,
