@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { useShakeSound } from '@/lib/audio/useShakeSound';
 import { useShake } from '@/lib/input/useShake';
 import { SANTA_FEET } from '@/lib/santa/config';
 import { proxySpheresAt } from '@/lib/santa/proxySpheres';
@@ -24,7 +25,7 @@ interface SnowGlobeSceneProps {
   heightmapSize: number | null;
 }
 
-// Owns the shake so snow, Santa (and later sound) share one input, the
+// Owns the shake so snow, Santa and sound share one input, the
 // drag's tilt of the whole globe, and Santa's rig so the snow slides off
 // him wherever he leans.
 export const SnowGlobeScene = ({
@@ -35,6 +36,7 @@ export const SnowGlobeScene = ({
   const shake = useShake(dragTilt);
   const drift = useDrift(heightmapSize, particleCount);
   const santaRigRef = useRef<SantaRig>(createSantaRig());
+  useShakeSound(shake);
   const santaSpheres = () =>
     proxySpheresAt(SANTA_PROXY_SPHERES, santaRigRef.current.body, SANTA_FEET);
 

@@ -8,7 +8,7 @@ import {
   WIND_PER_IMPULSE,
 } from './config';
 
-// The shake every consumer reads: snow, Santa and (later) sound.
+// The shake every consumer reads: snow, Santa and sound.
 // Energy in [0, 1]: impulses add to it, time drains it exponentially.
 // Direction: unit horizontal (x, z) the contents are thrown towards, by
 // inertia the opposite of how the glass moved; null for a shake with no
