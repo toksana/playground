@@ -30,7 +30,12 @@ describe('stepSnowCover', () => {
     const cases = samples(() => ({
       cover: faker.number.float({ min: -1, max: 2 }),
       energy: faker.number.float({ min: 0, max: 1 }),
-      state: faker.helpers.arrayElement([...UPRIGHT_STATES, 'fallen'] as const),
+      state: faker.helpers.arrayElement([
+        ...UPRIGHT_STATES,
+        'fallen',
+        'buried',
+        'shakeOff',
+      ] as const),
       dt: faker.number.float({ min: -1, max: 5 }),
     }));
 
@@ -100,17 +105,18 @@ describe('stepSnowCover', () => {
     expect(afterStrong).toBeLessThan(afterWeak);
   });
 
-  it('is cleared when he has fallen', () => {
+  it('is cleared when he has fallen or shakes himself off', () => {
     // Arrange
     const cases = samples(() => ({
       cover: randomCover(),
       energy: faker.number.float({ min: 0, max: 1 }),
+      state: faker.helpers.arrayElement(['fallen', 'shakeOff'] as const),
       dt: randomDelta(),
     }));
 
     // Act
-    const covers = cases.map(({ cover, energy, dt }) =>
-      stepSnowCover(cover, energy, 'fallen', dt),
+    const covers = cases.map(({ cover, energy, state, dt }) =>
+      stepSnowCover(cover, energy, state, dt),
     );
 
     // Assert

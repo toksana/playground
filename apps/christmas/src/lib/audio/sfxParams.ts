@@ -11,6 +11,7 @@ import {
   RUSTLE_MAX_CUTOFF_HZ,
   RUSTLE_MAX_GAIN,
   RUSTLE_MIN_CUTOFF_HZ,
+  SHAKE_OFF_THUD_GAIN,
   THUD_GAIN,
 } from './config';
 
@@ -110,9 +111,13 @@ export const chimeVoices = ({
     decaySeconds: partial.decaySeconds,
   }));
 
-// Gain of the thud when Santa has just fallen, otherwise null.
-export const thudOnFall = (
+// Gain of the thud when Santa has just fallen, a softer one when he
+// bursts out of the snow he was buried in, otherwise null.
+export const thudGain = (
   previous: SantaState,
   next: SantaState,
-): number | null =>
-  previous !== 'fallen' && next === 'fallen' ? THUD_GAIN : null;
+): number | null => {
+  if (previous !== 'fallen' && next === 'fallen') return THUD_GAIN;
+  if (previous === 'buried' && next === 'shakeOff') return SHAKE_OFF_THUD_GAIN;
+  return null;
+};

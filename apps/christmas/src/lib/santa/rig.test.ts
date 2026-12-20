@@ -1,11 +1,14 @@
 import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 import {
+  BURY_CALM_SECONDS,
   FALL_ANGLE,
   FALLEN_ANGLE,
   GET_UP_CALM_SECONDS,
   KICK_PER_ENERGY,
+  MOUND_RISE_SECONDS,
   SETTLED_ANGLE,
+  SHAKE_OFF_SECONDS,
   SNOW_COVER_FILL_SECONDS,
 } from './config';
 import {
@@ -57,6 +60,10 @@ const frames = (seconds: number, energy: number): number[] =>
 
 // A full-strength shake from calm: energy jumps to 1 and drains away.
 const toppleEnergies = (): number[] => [1, 0.5, 0.2, 0.05];
+
+// Calm long enough to be buried and for the mound to reach his waist.
+const buryEnergies = (): number[] =>
+  frames(BURY_CALM_SECONDS + MOUND_RISE_SECONDS + 1, 0);
 
 describe('energyKick', () => {
   it('pushes by the energy rise along the angle and never on decay', () => {
@@ -304,5 +311,68 @@ describe('stepSantaRig', () => {
     expect(trace[calm.length - 1].snowCover).toBe(1);
     expect(trace.at(-1)?.state).toBe('fallen');
     expect(trace.at(-1)?.snowCover).toBe(0);
+  });
+
+  it('gets buried after a long calm, under a full mound and snow', () => {
+    // Arrange
+    const energies = buryEnergies();
+
+    // Act
+    const trace = simulate(energies, randomAngle());
+
+    // Assert
+    const buriedAt = trace.findIndex((r) => r.state === 'buried');
+    expect(buriedAt / FPS).toBeCloseTo(BURY_CALM_SECONDS, 1);
+    expect(trace.at(-1)?.state).toBe('buried');
+    expect(trace.at(-1)?.mound).toBe(1);
+    expect(trace.at(-1)?.snowCover).toBe(1);
+  });
+
+  it('shakes it off at a light shake, then settles bare', () => {
+    // Arrange
+    const buried = simulate(buryEnergies(), randomAngle()).at(-1);
+    const shake = faker.number.float({ min: 0.01, max: 0.3 });
+    const energies = [shake, ...frames(SHAKE_OFF_SECONDS + 8, 0)];
+
+    // Act
+    const trace = simulate(energies, randomAngle(), buried);
+
+    // Assert
+    const states = trace.map((r) => r.state);
+    expect(states[0]).toBe('shakeOff');
+    expect(states).toContain('wobble');
+    expect(trace[0].snowCover).toBe(0);
+    expect(trace.at(-1)?.state).toBe('idle');
+    expect(trace.at(-1)?.mound).toBe(0);
+  });
+
+  it('hops and wiggles while shaking off, and lands still', () => {
+    // Arrange
+    const buried = simulate(buryEnergies(), randomAngle()).at(-1);
+    const energies = [0.2, ...frames(SHAKE_OFF_SECONDS + 1, 0)];
+
+    // Act
+    const trace = simulate(energies, randomAngle(), buried);
+
+    // Assert
+    const shakingOff = trace.filter((r) => r.state === 'shakeOff');
+    expect(Math.max(...shakingOff.map((r) => r.hop.y))).toBeGreaterThan(0);
+    expect(shakingOff.some((r) => r.shiver !== 0)).toBe(true);
+    expect(trace.at(-1)?.hop).toEqual({ y: 0, vy: 0 });
+    expect(trace.at(-1)?.shiver).toBe(0);
+  });
+
+  it('never falls while shaking it off, however hard the shake', () => {
+    // Arrange
+    const buried = simulate(buryEnergies(), randomAngle()).at(-1);
+    const energies = [...toppleEnergies(), ...frames(SHAKE_OFF_SECONDS, 0)];
+
+    // Act
+    const trace = simulate(energies, randomAngle(), buried);
+
+    // Assert
+    const shakingOff = trace.filter((r) => r.state === 'shakeOff');
+    expect(shakingOff.length).toBeGreaterThan(0);
+    expect(trace.map((r) => r.state)).not.toContain('fallen');
   });
 });

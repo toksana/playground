@@ -10,6 +10,7 @@ import {
   RUSTLE_MAX_CUTOFF_HZ,
   RUSTLE_MAX_GAIN,
   RUSTLE_MIN_CUTOFF_HZ,
+  SHAKE_OFF_THUD_GAIN,
   THUD_GAIN,
 } from './config';
 import {
@@ -18,13 +19,20 @@ import {
   noteFor,
   rustleLevel,
   stepChime,
-  thudOnFall,
+  thudGain,
 } from './sfxParams';
 import type { ChimeGate } from './sfxParams';
 
 const SAMPLES = 200;
 const FRAME = 1 / 60;
-const SANTA_STATES: SantaState[] = ['idle', 'wobble', 'fallen', 'rising'];
+const SANTA_STATES: SantaState[] = [
+  'idle',
+  'wobble',
+  'fallen',
+  'rising',
+  'buried',
+  'shakeOff',
+];
 
 const randomUnit = (): number => faker.number.float({ min: 0, max: 1 });
 
@@ -208,21 +216,42 @@ describe('chimeVoices', () => {
   });
 });
 
-describe('thudOnFall', () => {
-  it('thuds only when Santa has just fallen', () => {
+describe('thudGain', () => {
+  it('thuds only when Santa has just fallen or burst out of the snow', () => {
+    // Arrange
     const pairs = SANTA_STATES.flatMap((previous) =>
       SANTA_STATES.map((next) => ({ previous, next })),
     );
 
+    // Act
     const thuds = pairs.filter(
-      ({ previous, next }) => thudOnFall(previous, next) !== null,
+      ({ previous, next }) => thudGain(previous, next) !== null,
     );
 
+    // Assert
     expect(thuds).toEqual([
       { previous: 'idle', next: 'fallen' },
       { previous: 'wobble', next: 'fallen' },
       { previous: 'rising', next: 'fallen' },
+      { previous: 'buried', next: 'fallen' },
+      { previous: 'buried', next: 'shakeOff' },
+      { previous: 'shakeOff', next: 'fallen' },
     ]);
-    expect(thudOnFall('wobble', 'fallen')).toBe(THUD_GAIN);
+  });
+
+  it('bursting out is softer than falling', () => {
+    // Arrange
+    const pairs = [
+      ['wobble', 'fallen'],
+      ['buried', 'shakeOff'],
+    ] as const;
+
+    // Act
+    const [fall, burst] = pairs.map(([a, b]) => thudGain(a, b));
+
+    // Assert
+    expect(fall).toBe(THUD_GAIN);
+    expect(burst).toBe(SHAKE_OFF_THUD_GAIN);
+    expect(burst ?? Infinity).toBeLessThan(fall ?? 0);
   });
 });

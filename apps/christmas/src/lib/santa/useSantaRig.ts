@@ -9,11 +9,13 @@ import { stepSantaRig } from './rig';
 import type { SantaRig } from './rig';
 
 // The hat is a child of the tilted body, so it gets only the difference.
+// The pivot also hops and wiggles while he shakes the snow off.
 const applyPose = (
   { pivotRef, hatRef }: CharacterRigRefs,
-  { body, hat }: SantaRig,
+  { body, hat, hop, shiver }: SantaRig,
 ): void => {
-  applyTilt(pivotRef.current, body);
+  applyTilt(pivotRef.current, body, shiver);
+  pivotRef.current?.position.setY(hop.y);
   applyTilt(hatRef.current, { x: hat.x - body.x, z: hat.z - body.z });
 };
 
