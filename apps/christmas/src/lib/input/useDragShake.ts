@@ -22,6 +22,19 @@ interface Drag {
   last: DragPoint;
 }
 
+// Keeps the drag going when the finger leaves the canvas. Only a nicety:
+// the browser refuses it for a pointer that is already gone (a very quick
+// tap, a synthetic event), and the drag works without it.
+const tryCapture = (canvas: HTMLCanvasElement, pointerId: number): void => {
+  try {
+    canvas.setPointerCapture(pointerId);
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === 'NotFoundError')) {
+      throw error;
+    }
+  }
+};
+
 const pointOf = (event: PointerEvent): DragPoint => ({
   x: event.clientX,
   y: event.clientY,
@@ -45,9 +58,9 @@ export const useDragShake = (
 
     const onDown = (event: PointerEvent) => {
       if (drag !== null || !event.isPrimary) return;
-      canvas.setPointerCapture(event.pointerId);
       const point = pointOf(event);
       drag = { pointerId: event.pointerId, start: point, last: point };
+      tryCapture(canvas, event.pointerId);
     };
     const onMove = (event: PointerEvent) => {
       if (drag?.pointerId !== event.pointerId) return;
