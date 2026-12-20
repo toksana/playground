@@ -10,8 +10,9 @@ import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { HEIGHTMAP_EXTENT } from './config';
 import type { DriftField } from './driftField';
 
-const SNOW_COLOR = '#e6eefb';
-const SNOW_ROUGHNESS = 0.9;
+// Also the look of any snow lying on the floor, such as Santa's mound.
+export const SNOW_COLOR = '#e6eefb';
+export const SNOW_ROUGHNESS = 0.9;
 
 // Height under this vertex, shifted by (dx, dz) in world units.
 const heightNear = (field: DriftField, dx: number, dz: number) =>

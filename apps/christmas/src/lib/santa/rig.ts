@@ -7,6 +7,7 @@ import {
   TILT_DAMPING_RATIO,
   TILT_FREQUENCY_HZ,
 } from './config';
+import { stepMound } from './mound';
 import { nextSantaState, stepCalm } from './santaMachine';
 import type { SantaState } from './santaMachine';
 import { stepSnowCover } from './snowCover';
@@ -37,6 +38,8 @@ export interface SantaRig {
   fallDirection: Vec2;
   // Snow lying on him in [0, 1].
   snowCover: number;
+  // Height of the snow mound he is buried in, in [0, 1].
+  mound: number;
 }
 
 export interface RigInput {
@@ -63,6 +66,7 @@ export const createSantaRig = (): SantaRig => ({
   shakeAngle: 0,
   fallDirection: UPRIGHT,
   snowCover: 0,
+  mound: 0,
 });
 
 // Only rises of energy push; decay doesn't pull him back.
@@ -168,5 +172,6 @@ export const stepSantaRig = (
     energy,
     shakeAngle,
     snowCover: stepSnowCover(rig.snowCover, energy, next.state, deltaSeconds),
+    mound: stepMound(rig.mound, next.state, deltaSeconds),
   };
 };

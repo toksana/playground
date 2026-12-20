@@ -1,4 +1,5 @@
 import { SANTA_HEIGHT } from '@/lib/santa/config';
+import type { MoundShape } from '@/lib/santa/moundProfile';
 import type { Sphere } from '@/lib/santa/proxySpheres';
 
 // Santa's proportions in model units: feet at 0, about 1.2 to the pompom.
@@ -62,6 +63,20 @@ export const POMPOM_RADIUS = 0.045;
 export const MODEL_HEIGHT = HAT_Y + HAT_HEIGHT + POMPOM_RADIUS;
 
 export const SANTA_SCALE = SANTA_HEIGHT / MODEL_HEIGHT;
+
+// Snow mound he gets buried in: its flat top just under the beard, so
+// only his head and hat show over the drift, wide enough to swallow the
+// mittens, sloping out to the floor.
+const MOUND_TOP_Y = BEARD_Y - BEARD_RADIUS * BEARD_SCALE[1];
+const MOUND_TOP_RADIUS = MITTEN_OFFSET_X + MITTEN_RADIUS + 0.02;
+const MOUND_BASE_RADIUS = 0.9;
+
+// The same mound in world units, for the lathe.
+export const SANTA_MOUND: MoundShape = {
+  baseRadius: MOUND_BASE_RADIUS * SANTA_SCALE,
+  topRadius: MOUND_TOP_RADIUS * SANTA_SCALE,
+  height: MOUND_TOP_Y * SANTA_SCALE,
+};
 
 // Left and right copies of the paired parts.
 export const SIDES = [-1, 1] as const;

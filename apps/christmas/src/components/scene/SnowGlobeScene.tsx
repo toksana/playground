@@ -22,7 +22,7 @@ import { SnowParticles } from './SnowParticles';
 import { GlassDome } from './globe/GlassDome';
 import { GlobeBase } from './globe/GlobeBase';
 import { Santa } from './santa/Santa';
-import { SANTA_PROXY_SPHERES } from './santa/santaShape';
+import { SANTA_MOUND, SANTA_PROXY_SPHERES } from './santa/santaShape';
 
 interface SnowGlobeSceneProps {
   particleCount: number;
@@ -57,6 +57,7 @@ export const SnowGlobeScene = ({
         {/* Before the snow: its frame steps the rig the snow then reads. */}
         <GlobeCharacter
           Character={Santa}
+          mound={SANTA_MOUND}
           rigRef={santaRigRef}
           shake={shake}
           hatColor={hatColor}

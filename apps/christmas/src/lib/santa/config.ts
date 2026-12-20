@@ -49,3 +49,9 @@ export const SANTA_FEET: Vec3 = { x: 0, y: FLOOR_Y, z: 0 };
 export const SNOW_COVER_FILL_SECONDS = 10;
 // Cover lost per second at full shake energy; weaker shakes lose less.
 export const SNOW_COVER_SHAKE_OFF_PER_SECOND = 3;
+
+// Snow mound while he is buried, as a share in [0, 1] of its full height.
+// Seconds to grow from nothing to his waist.
+export const MOUND_RISE_SECONDS = 6;
+// Seconds to collapse from full when he shakes it off: almost at once.
+export const MOUND_COLLAPSE_SECONDS = 0.25;
