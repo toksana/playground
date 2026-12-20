@@ -44,7 +44,7 @@ export const SnowParticles = ({
 
   useFrame(({ gl }, delta) => {
     simulation.setObstacles(obstacles());
-    simulation.step(asWebGPURenderer(gl), shake.current.energy, delta);
+    simulation.step(asWebGPURenderer(gl), shake.current, delta);
   });
 
   return (

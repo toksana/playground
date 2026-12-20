@@ -32,6 +32,10 @@ export const SWIRL_DRIFT = 0.35;
 // Finite-difference step for the curl.
 export const CURL_EPSILON = 0.05;
 
+// World speed (units/s) of a full-strength sideways gust: a jolt throws the
+// flakes across the globe before the swirl takes over.
+export const WIND_SPEED = 1.2;
+
 // Share of the normal velocity kept after bouncing off the glass.
 export const WALL_RESTITUTION = 0.3;
 
