@@ -35,7 +35,8 @@ export const useSantaRig = (
 ): void => {
   useFrame((_, delta) => {
     const randomAngle = Math.random() * 2 * Math.PI;
-    const input = { energy: shake.current.energy, randomAngle };
+    const { energy, direction } = shake.current;
+    const input = { energy, direction, randomAngle };
     rigRef.current = stepSantaRig(rigRef.current, input, delta);
     applyPose(refs, rigRef.current);
     setSnowCover(rigRef.current.snowCover);
