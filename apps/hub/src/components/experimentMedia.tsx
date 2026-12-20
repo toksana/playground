@@ -13,4 +13,14 @@ export const EXPERIMENT_MEDIA: Record<string, () => ReactNode> = {
       accent="amber"
     />
   ),
+  christmas: () => (
+    <DemoVideo
+      webm="/demos/snow-globe.webm"
+      mp4="/demos/snow-globe.mp4"
+      poster="/demos/snow-globe-poster.jpg"
+      width={404}
+      height={878}
+      accent="frost"
+    />
+  ),
 };
