@@ -2,7 +2,9 @@ import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '@/lib/santa/proxySpheres';
 import { MOTION_MAX_IMPULSE, MOTION_THRESHOLD } from './config';
+import { STRONG_SHAKE_ENERGY } from '@/lib/snow/config';
 import { highPassGravity, motionImpulse, toScreenAxes } from './motionImpulse';
+import { applyImpulse, decayShake, SHAKE_AT_REST } from './shakeImpulse';
 
 const SAMPLES = 200;
 const EVENT_SECONDS = 1 / 60;
@@ -171,5 +173,67 @@ describe('motionImpulse', () => {
     // Assert
     expect(strength).toBeGreaterThan(0);
     expect(direction).toBeNull();
+  });
+});
+
+// A hand shakes the phone back and forth about this often.
+const SHAKE_HZ = 3;
+// Peak acceleration (m/s²) of a phone held in a walking hand.
+const WALKING_PEAK = 2.5;
+
+// Energy after `seconds` of shaking back and forth along a random sideways
+// axis, peaking at `peak` m/s², sampled at 60 Hz and integrated as useShake
+// does: the acceleration swings through zero, as a real shake's does.
+const energyAfterShaking = (peak: number, seconds: number): number => {
+  const angle = faker.number.float({ min: 0, max: 2 * Math.PI });
+  const events = Math.round(seconds / EVENT_SECONDS);
+  return Array.from({ length: events }, (_, i) =>
+    Math.sin(2 * Math.PI * SHAKE_HZ * i * EVENT_SECONDS),
+  ).reduce((state, swing) => {
+    const accel = {
+      x: Math.cos(angle) * peak * swing,
+      y: 0,
+      z: Math.sin(angle) * peak * swing,
+    };
+    const kicked = applyImpulse(state, motionImpulse(accel, EVENT_SECONDS));
+    return decayShake(kicked, EVENT_SECONDS);
+  }, SHAKE_AT_REST).energy;
+};
+
+describe('phone shaking over time', () => {
+  it('reaches a storm within a second of vigorous shaking', () => {
+    // Arrange
+    const peak = faker.number.float({ min: 10, max: 20 });
+
+    // Act
+    const energy = energyAfterShaking(peak, 1);
+
+    // Assert
+    expect(energy).toBeGreaterThan(STRONG_SHAKE_ENERGY);
+  });
+
+  it('stays below a storm for a gentle shake, however long', () => {
+    // Arrange
+    const peak = MOTION_THRESHOLD + 2;
+    const seconds = faker.number.float({ min: 1, max: 10 });
+
+    // Act
+    const energy = energyAfterShaking(peak, seconds);
+
+    // Assert
+    expect(energy).toBeGreaterThan(0);
+    expect(energy).toBeLessThan(STRONG_SHAKE_ENERGY);
+  });
+
+  it('does nothing while the phone is only held or walked with', () => {
+    // Arrange
+    const peak = faker.number.float({ min: 0, max: WALKING_PEAK });
+    const seconds = faker.number.float({ min: 0.1, max: 10 });
+
+    // Act
+    const energy = energyAfterShaking(peak, seconds);
+
+    // Assert
+    expect(energy).toBe(0);
   });
 });
