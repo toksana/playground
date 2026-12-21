@@ -5,13 +5,16 @@ import { useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from 'three/webgpu';
 import {
   CAMERA_ELEVATION_RADIANS,
-  FRAME_MARGIN,
   SCENE_CENTER_Y,
   SCENE_HALF_DEPTH,
   SCENE_HALF_HEIGHT,
   SCENE_HALF_WIDTH,
 } from '@/lib/globe/config';
-import { cameraDistanceToFit, tiltedHalfHeight } from '@/lib/globe/framing';
+import {
+  cameraDistanceToFit,
+  frameMargin,
+  tiltedHalfHeight,
+} from '@/lib/globe/framing';
 
 const UPRIGHT_BOX = {
   halfHeight: SCENE_HALF_HEIGHT,
@@ -46,7 +49,7 @@ export const CameraFraming = () => {
     const view = {
       fovDeg: camera.fov,
       aspect: width / height,
-      margin: FRAME_MARGIN,
+      margin: frameMargin(width / height),
     };
     placeCamera(camera, cameraDistanceToFit(SCENE_BOX, view));
   }, [camera, width, height]);

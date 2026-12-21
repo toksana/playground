@@ -39,11 +39,12 @@ export const DRAG_TILT_DAMPING_RATIO = 0.35;
 
 // Phone motion. Acceleration in m/s², without gravity.
 // Below this the phone is only being held or walked with.
-export const MOTION_THRESHOLD = 4;
-// Impulse per m/s² above the threshold, per second it lasts.
-export const MOTION_IMPULSE_PER_ACCEL_SECOND = 0.15;
+export const MOTION_THRESHOLD = 3;
+// Impulse per m/s² above the threshold, per second it lasts: about a
+// second of real shaking reaches a storm, as holding Space does.
+export const MOTION_IMPULSE_PER_ACCEL_SECOND = 0.5;
 // Most impulse one motion event adds.
-export const MOTION_MAX_IMPULSE = 0.2;
+export const MOTION_MAX_IMPULSE = 0.3;
 // A jolt counts as sideways when at least this share of it is horizontal;
 // otherwise (up and down) it shakes with no direction.
 export const MOTION_MIN_HORIZONTAL_SHARE = 0.5;

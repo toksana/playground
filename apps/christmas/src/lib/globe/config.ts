@@ -44,12 +44,17 @@ export const SCENE_HALF_WIDTH = BASE_FOOT_RADIUS;
 export const SCENE_HALF_DEPTH = BASE_FOOT_RADIUS;
 // Air around the box, as a share of the fitted distance.
 export const FRAME_MARGIN = 1.12;
+// Upright phones fit the base by width; less air there makes the globe
+// bigger. Between the two aspects the margin blends, so rotating doesn't jump.
+export const PORTRAIT_FRAME_MARGIN = 1.02;
+export const PORTRAIT_ASPECT = 0.75;
+export const LANDSCAPE_ASPECT = 1;
 // The camera looks down on the globe a little, so the drift shows.
 export const CAMERA_ELEVATION_RADIANS = 0.12;
 
 // Plaque: a gold strip curved along the front of the cove.
-export const PLAQUE_WIDTH = 0.5;
-export const PLAQUE_HEIGHT = 0.12;
+export const PLAQUE_WIDTH = 0.75;
+export const PLAQUE_HEIGHT = 0.18;
 // Gap between the plaque and the wood, so they never z-fight.
 export const PLAQUE_STAND_OFF = 0.004;
 export const DEFAULT_PLAQUE_TEXT = 'Merry Christmas';

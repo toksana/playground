@@ -1,7 +1,14 @@
 import { faker } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 import {
+  FRAME_MARGIN,
+  LANDSCAPE_ASPECT,
+  PORTRAIT_ASPECT,
+  PORTRAIT_FRAME_MARGIN,
+} from './config';
+import {
   cameraDistanceToFit,
+  frameMargin,
   horizontalHalfTan,
   tiltedHalfHeight,
 } from './framing';
@@ -166,5 +173,48 @@ describe('tiltedHalfHeight', () => {
 
     // Assert
     reaches.forEach(({ reach, half }) => expect(half).toBeCloseTo(reach));
+  });
+});
+
+describe('frameMargin', () => {
+  it('never drops below 1 and never shrinks as the screen widens', () => {
+    // Arrange
+    const aspects = samples(() =>
+      faker.number.float({ min: 0.2, max: 4 }),
+    ).sort((a, b) => a - b);
+
+    // Act
+    const margins = aspects.map(frameMargin);
+
+    // Assert
+    expect(Math.min(...margins)).toBeGreaterThanOrEqual(1);
+    margins.slice(1).forEach((margin, i) => {
+      expect(margin).toBeGreaterThanOrEqual(margins[i] - EPSILON);
+    });
+  });
+
+  it('is tight on upright screens and roomy on wide ones', () => {
+    // Arrange
+    const portrait = faker.number.float({ min: 0.2, max: PORTRAIT_ASPECT });
+    const landscape = faker.number.float({ min: LANDSCAPE_ASPECT, max: 4 });
+
+    // Act
+    const [tight, roomy] = [frameMargin(portrait), frameMargin(landscape)];
+
+    // Assert
+    expect(tight).toBeCloseTo(PORTRAIT_FRAME_MARGIN);
+    expect(roomy).toBeCloseTo(FRAME_MARGIN);
+    expect(tight).toBeLessThan(roomy);
+  });
+
+  it('blends halfway between the two aspects', () => {
+    // Arrange
+    const middle = (PORTRAIT_ASPECT + LANDSCAPE_ASPECT) / 2;
+
+    // Act
+    const margin = frameMargin(middle);
+
+    // Assert
+    expect(margin).toBeCloseTo((PORTRAIT_FRAME_MARGIN + FRAME_MARGIN) / 2);
   });
 });
