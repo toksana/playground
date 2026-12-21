@@ -24,10 +24,14 @@
       Carve a pumpkin in 3D and watch it light up the dark.
     </td>
     <td>Halloween 2026</td>
-    <td>WIP · <a href="https://playground.oksana.dev/halloween"><strong>Play →</strong></a></td>
+    <td><a href="https://playground.oksana.dev/halloween"><strong>Play →</strong></a></td>
   </tr>
   <tr>
-    <td align="center">❄️</td>
+    <td>
+      <a href="https://playground.oksana.dev/christmas">
+        <img src="apps/christmas/docs/preview.gif" width="180" alt="Snow Globe: shaking the globe into a snowstorm" />
+      </a>
+    </td>
     <td>
       <strong><a href="apps/christmas">Snow Globe</a></strong><br />
       Shake a snow globe and send it to someone as a card.
