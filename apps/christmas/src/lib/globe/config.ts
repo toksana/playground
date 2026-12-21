@@ -53,8 +53,8 @@ export const LANDSCAPE_ASPECT = 1;
 export const CAMERA_ELEVATION_RADIANS = 0.12;
 
 // Plaque: a gold strip curved along the front of the cove.
-export const PLAQUE_WIDTH = 0.5;
-export const PLAQUE_HEIGHT = 0.12;
+export const PLAQUE_WIDTH = 0.75;
+export const PLAQUE_HEIGHT = 0.18;
 // Gap between the plaque and the wood, so they never z-fight.
 export const PLAQUE_STAND_OFF = 0.004;
 export const DEFAULT_PLAQUE_TEXT = 'Merry Christmas';

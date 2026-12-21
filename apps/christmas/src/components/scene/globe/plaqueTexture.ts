@@ -18,8 +18,8 @@ const FONT_FAMILY = 'Georgia, "Times New Roman", serif';
 // Text is measured at this size, then scaled to fit.
 const MEASURE_SIZE = 100;
 // Share of the plaque the text may cover.
-const TEXT_WIDTH_SHARE = 0.82;
-const TEXT_HEIGHT_SHARE = 0.55;
+const TEXT_WIDTH_SHARE = 0.88;
+const TEXT_HEIGHT_SHARE = 0.65;
 // A thin line inset from the edge, as on a real nameplate.
 const BORDER_INSET = 12;
 const BORDER_WIDTH = 3;
