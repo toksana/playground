@@ -44,6 +44,11 @@ export const SCENE_HALF_WIDTH = BASE_FOOT_RADIUS;
 export const SCENE_HALF_DEPTH = BASE_FOOT_RADIUS;
 // Air around the box, as a share of the fitted distance.
 export const FRAME_MARGIN = 1.12;
+// Upright phones fit the base by width; less air there makes the globe
+// bigger. Between the two aspects the margin blends, so rotating doesn't jump.
+export const PORTRAIT_FRAME_MARGIN = 1.02;
+export const PORTRAIT_ASPECT = 0.75;
+export const LANDSCAPE_ASPECT = 1;
 // The camera looks down on the globe a little, so the drift shows.
 export const CAMERA_ELEVATION_RADIANS = 0.12;
 
