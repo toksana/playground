@@ -1,3 +1,5 @@
+import { Experience } from '@/components/Experience';
+
 export default function Home() {
-  return <main className="fixed inset-0" />;
+  return <Experience />;
 }
