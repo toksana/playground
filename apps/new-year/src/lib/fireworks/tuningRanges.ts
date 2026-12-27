@@ -34,5 +34,8 @@ export const TUNING_RANGES: readonly TuningRange[] = [
   { name: 'turbulenceScale', min: 0.1, max: 4, step: 0.1 },
   { name: 'flickerAmount', min: 0, max: 1, step: 0.05 },
   { name: 'flickerHz', min: 0, max: 20, step: 0.5 },
+  { name: 'bloomStrength', min: 0, max: 3, step: 0.05 },
+  { name: 'bloomRadius', min: 0, max: 1, step: 0.05 },
+  { name: 'bloomThreshold', min: 0, max: 2, step: 0.05 },
   { name: 'tapRadius', min: 0.05, max: 1, step: 0.05 },
 ];

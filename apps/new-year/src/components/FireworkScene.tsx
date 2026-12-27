@@ -12,6 +12,7 @@ import { NIGHT_SKY } from '@/lib/theme';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { usePageVisible } from '@/lib/usePageVisible';
 import { selectCanDowngrade, useSkyStore } from '@/store/useSkyStore';
+import { Bloom } from './scene/Bloom';
 import { CameraDrift } from './scene/CameraDrift';
 import { Firework } from './scene/Firework';
 import { FrameBudgetMonitor } from './scene/FrameBudgetMonitor';
@@ -52,6 +53,7 @@ export const FireworkScene = ({ quality }: FireworkSceneProps) => {
       {canDowngrade && <FrameBudgetMonitor />}
       {!isCalm && <CameraDrift />}
       <Firework count={preset.particleCount} />
+      <Bloom scale={preset.bloomScale} />
     </Canvas>
   );
 };

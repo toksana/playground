@@ -37,6 +37,11 @@ export interface FireworkConfig {
   // hold: brightness swings this much around 1, each spark in its own phase.
   flickerAmount: number;
   flickerHz: number;
+  // Glow around bright sparks: amount, width in [0, 1], and the light a
+  // pixel needs before it glows.
+  bloomStrength: number;
+  bloomRadius: number;
+  bloomThreshold: number;
   // Sampling: sideways spread off the line and depth spread, world units.
   lineSpread: number;
   depthSpread: number;
@@ -68,6 +73,9 @@ export const FIREWORK_CONFIG: Readonly<FireworkConfig> = {
   sparkBrightness: 0.35,
   flickerAmount: 0.35,
   flickerHz: 7,
+  bloomStrength: 0.5,
+  bloomRadius: 0.5,
+  bloomThreshold: 0.1,
   lineSpread: 0.05,
   depthSpread: 0.15,
   tapRadius: 0.25,
