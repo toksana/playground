@@ -6,13 +6,16 @@ import {
   If,
   instancedArray,
   instanceIndex,
+  int,
+  ivec2,
   mix,
   sin,
   sqrt,
+  textureLoad,
   uniform,
   vec3,
 } from 'three/tsl';
-import { Vector3 } from 'three/webgpu';
+import { DataTexture, FloatType, RGBAFormat, Vector3 } from 'three/webgpu';
 import type {
   ComputeNode,
   Node,
@@ -20,8 +23,13 @@ import type {
   UniformNode,
   WebGPURenderer,
 } from 'three/webgpu';
-import { TARGET_STRIDE } from '@/lib/drawing/sampleStrokes';
 import type { FireworkConfig } from './config';
+import {
+  packTargets,
+  TARGET_TEXTURE_WIDTH,
+  targetTextureHeight,
+  TEXEL_STRIDE,
+} from './targetTexture';
 
 // hash() works on uints: each per-spark random value reads hash(index + salt).
 // Salts are 2^20 apart, so their ranges never overlap below a million sparks.
@@ -37,9 +45,6 @@ const SALT = {
 // Slowest burst speed as a share of the fastest: sparks leave in a cloud,
 // not a thin shell.
 const MIN_BURST_SPEED_SHARE = 0.35;
-
-// Target layout on the GPU: xyz, w unused (stage 2 marks free sparks there).
-const GPU_TARGET_STRIDE = 4;
 
 export const sparkRandom = (salt: number): Node<'float'> =>
   hash(instanceIndex.add(salt));
@@ -122,10 +127,41 @@ const randomDirection = (): Node<'vec3'> => {
   return vec3(cos(angle).mul(ring), sin(angle).mul(ring), z);
 };
 
+interface TargetStore {
+  texture: DataTexture;
+  texels: Float32Array;
+}
+
+// A texture, not a storage buffer: the WebGL 2 backend of three r186 never
+// uploads a storage buffer again after its first compute pass, so every
+// launch would repeat the first drawing.
+const createTargetStore = (count: number): TargetStore => {
+  const height = targetTextureHeight(count);
+  const texels = new Float32Array(TARGET_TEXTURE_WIDTH * height * TEXEL_STRIDE);
+  const texture = new DataTexture(
+    texels,
+    TARGET_TEXTURE_WIDTH,
+    height,
+    RGBAFormat,
+    FloatType,
+  );
+  texture.needsUpdate = true;
+  return { texture, texels };
+};
+
+// This spark's target.
+const targetNode = ({ texture }: TargetStore): Node<'vec3'> => {
+  const texel = ivec2(
+    int(instanceIndex.mod(TARGET_TEXTURE_WIDTH)),
+    int(instanceIndex.div(TARGET_TEXTURE_WIDTH)),
+  );
+  return textureLoad(texture, texel).xyz;
+};
+
 interface FireworkBuffers {
   positions: StorageBufferNode<'vec3'>;
   velocities: StorageBufferNode<'vec3'>;
-  targets: StorageBufferNode<'vec4'>;
+  targets: TargetStore;
 }
 
 // Every spark at the shell, flying outwards.
@@ -154,7 +190,7 @@ const createUpdatePass = (
     const acceleration = vec3(0).toVar();
 
     If(u.time.lessThan(decayStartNode(u)), () => {
-      const target = targets.element(instanceIndex).xyz;
+      const target = targetNode(targets);
       const k = u.springStiffness;
       const damping = u.dampingRatio.mul(sqrt(k)).mul(2);
       acceleration.assign(
@@ -187,23 +223,16 @@ export interface FireworkSimulation {
   ) => void;
   // Hides every spark until the next burst.
   hide: () => void;
-  // Frees the compute pipelines. Storage buffers are held weakly by the
-  // renderer (three r186 has no public way to destroy them).
+  // Frees the compute pipelines and the targets. Storage buffers are held
+  // weakly by the renderer (three r186 has no public way to destroy them).
   dispose: () => void;
 }
 
 const createSetTargets =
-  (targets: StorageBufferNode<'vec4'>, count: number) =>
+  ({ texture, texels }: TargetStore, count: number) =>
   (sky: Float32Array): void => {
-    const attribute = targets.value;
-    const gpu = attribute.array;
-    if (!(gpu instanceof Float32Array)) throw new Error('vec4 targets');
-    for (let i = 0; i < count; i += 1) {
-      gpu[i * GPU_TARGET_STRIDE] = sky[i * TARGET_STRIDE];
-      gpu[i * GPU_TARGET_STRIDE + 1] = sky[i * TARGET_STRIDE + 1];
-      gpu[i * GPU_TARGET_STRIDE + 2] = sky[i * TARGET_STRIDE + 2];
-    }
-    attribute.needsUpdate = true;
+    packTargets(sky, count, texels);
+    texture.needsUpdate = true;
   };
 
 // Buffers are made once per count; each launch only rewrites the targets.
@@ -211,7 +240,7 @@ export const createFireworkSimulation = (count: number): FireworkSimulation => {
   const buffers: FireworkBuffers = {
     positions: instancedArray(count, 'vec3'),
     velocities: instancedArray(count, 'vec3'),
-    targets: instancedArray(count, 'vec4'),
+    targets: createTargetStore(count),
   };
   const uniforms = createUniforms();
   const burstPass = createBurstPass(buffers, uniforms, count);
@@ -236,6 +265,7 @@ export const createFireworkSimulation = (count: number): FireworkSimulation => {
     dispose: () => {
       burstPass.dispose();
       updatePass.dispose();
+      buffers.targets.texture.dispose();
     },
   };
 };
