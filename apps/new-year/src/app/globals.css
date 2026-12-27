@@ -3,6 +3,10 @@
 :root {
   --background: #020208;
   --foreground: #ededed;
+  /* Launch sits at the bottom, so the consent banner goes to the top, below
+     the overlay links (2.5rem tall). */
+  --pg-consent-top: calc(max(0px, env(safe-area-inset-top)) + 2.75rem);
+  --pg-consent-bottom: auto;
 }
 
 @theme inline {

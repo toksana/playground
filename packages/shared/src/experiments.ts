@@ -73,10 +73,10 @@ export const EXPERIMENTS: readonly Experiment[] = [
     id: 'new-year',
     monthIndex: 3,
     tag: 'New Year 2027',
-    title: '[New Year experiment]',
-    description: 'Coming at the end of December.',
+    title: 'Sparkwish',
+    description: 'Draw a wish and launch it as a firework.',
     accent: 'violet',
-    status: 'soon',
+    status: 'live',
     href: '/new-year',
   },
 ];
