@@ -2,7 +2,10 @@
   position: fixed;
   z-index: 40;
   right: 0.5rem;
-  bottom: max(0.5rem, env(safe-area-inset-bottom));
+  /* An app with controls along the bottom edge moves the banner to the top:
+     it sets --pg-consent-top and turns --pg-consent-bottom to auto. */
+  top: var(--pg-consent-top, auto);
+  bottom: var(--pg-consent-bottom, max(0.5rem, env(safe-area-inset-bottom)));
   left: 0.5rem;
   display: flex;
   flex-wrap: wrap;
