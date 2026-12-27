@@ -1,6 +1,5 @@
 'use client';
 
-import { PRESETS } from '@/lib/drawing/presets';
 import {
   selectCanLaunch,
   selectHasDrawing,
@@ -13,7 +12,6 @@ export const PadControls = () => {
   const canLaunch = useSkyStore(selectCanLaunch);
   const undo = useSkyStore((s) => s.undo);
   const clear = useSkyStore((s) => s.clear);
-  const setStrokes = useSkyStore((s) => s.setStrokes);
   const launch = useSkyStore((s) => s.launch);
 
   return (
@@ -24,11 +22,6 @@ export const PadControls = () => {
       <PadButton onClick={clear} disabled={!hasDrawing}>
         Clear
       </PadButton>
-      {PRESETS.map((preset) => (
-        <PadButton key={preset.id} onClick={() => setStrokes(preset.strokes)}>
-          {preset.label}
-        </PadButton>
-      ))}
       <PadButton onClick={launch} disabled={!canLaunch} isPrimary>
         Launch
       </PadButton>

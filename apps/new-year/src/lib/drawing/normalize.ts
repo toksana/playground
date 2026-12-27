@@ -1,13 +1,13 @@
 import type { Point, SkyFrame, Stroke } from './types';
 
-interface Bounds {
+export interface Bounds {
   minX: number;
   minY: number;
   maxX: number;
   maxY: number;
 }
 
-const boundsOf = (strokes: readonly Stroke[]): Bounds =>
+export const boundsOf = (strokes: readonly Stroke[]): Bounds =>
   strokes.flat().reduce<Bounds>(
     (b, p) => ({
       minX: Math.min(b.minX, p.x),
