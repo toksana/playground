@@ -40,7 +40,11 @@
     <td><a href="https://playground.oksana.dev/christmas"><strong>Play →</strong></a></td>
   </tr>
   <tr>
-    <td align="center">🎆</td>
+    <td>
+      <a href="https://playground.oksana.dev/new-year">
+        <img src="apps/new-year/docs/preview.gif" width="180" alt="Sparkwish: drawing a heart and launching it as a firework" />
+      </a>
+    </td>
     <td>
       <strong><a href="apps/new-year">Sparkwish</a></strong><br />
       Draw a wish and launch it as a firework.

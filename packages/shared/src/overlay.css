@@ -29,7 +29,10 @@
 
 .pg-overlay-credit {
   right: 0.5rem;
-  bottom: max(0px, env(safe-area-inset-bottom));
+  /* An app whose bottom controls reach the corner moves the credit to the top:
+     it sets --pg-credit-top and turns --pg-credit-bottom to auto. */
+  top: var(--pg-credit-top, auto);
+  bottom: var(--pg-credit-bottom, max(0px, env(safe-area-inset-bottom)));
 }
 
 /* Touch layouts keep their toolbars along the bottom edge, so the credit moves
