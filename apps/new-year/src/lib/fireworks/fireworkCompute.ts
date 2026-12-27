@@ -29,6 +29,7 @@ import type { Palette } from './palettes';
 import {
   decayStartNode,
   isFreeNode,
+  lightnessNode,
   randomDirection,
   SALT,
   sparkRandom,
@@ -113,7 +114,7 @@ const createUpdatePass = (
     const acceleration = vec3(0).toVar();
 
     const swirl = swirlNode(position.mul(u.turbulenceScale), u.time).mul(
-      u.turbulence,
+      u.turbulence.mul(lightnessNode()),
     );
     const isDrawing = u.time
       .lessThan(decayStartNode(u))

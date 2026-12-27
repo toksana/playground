@@ -27,6 +27,7 @@ export const SALT = {
   glint: 6 * SALT_STRIDE,
   free: 7 * SALT_STRIDE,
   tint: 8 * SALT_STRIDE,
+  lightness: 9 * SALT_STRIDE,
 } as const;
 
 export const sparkRandom = (salt: number): Node<'float'> =>
@@ -82,6 +83,10 @@ export const swirlNode = (
     );
   return octave(position).add(octave(position.mul(2.3).add(5)).mul(0.5));
 };
+
+// How easily the air carries this spark, in [0, 1]. Without the difference
+// a falling line would fold like a ribbon instead of crumbling.
+export const lightnessNode = (): Node<'float'> => sparkRandom(SALT.lightness);
 
 export const flickerPhaseNode = (): Node<'float'> =>
   sparkRandom(SALT.flickerPhase).mul(2 * Math.PI);

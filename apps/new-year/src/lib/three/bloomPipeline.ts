@@ -6,7 +6,7 @@ import type { FireworkConfig } from '@/lib/fireworks/config';
 
 // Thousands of sparks overlap at the burst point. Without a ceiling on what
 // feeds the glow, that one spot would flash over the whole screen.
-const MAX_GLOW_INPUT = 2;
+const MAX_GLOW_INPUT = 0.8;
 
 type BloomConfig = Pick<
   FireworkConfig,
