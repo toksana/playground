@@ -1,9 +1,11 @@
 import {
+  clamp,
   cos,
   float,
   hash,
   instanceIndex,
   mix,
+  select,
   sin,
   sqrt,
   vec3,
@@ -21,6 +23,7 @@ export const SALT = {
   decayDelay: 4 * SALT_STRIDE,
   flickerPhase: 5 * SALT_STRIDE,
   glint: 6 * SALT_STRIDE,
+  free: 7 * SALT_STRIDE,
 } as const;
 
 export const sparkRandom = (salt: number): Node<'float'> =>
@@ -29,6 +32,20 @@ export const sparkRandom = (salt: number): Node<'float'> =>
 // Seconds after the burst at which this spark starts to fall.
 export const decayStartNode = (u: FireworkUniforms): Node<'float'> =>
   u.decayAfter.add(sparkRandom(SALT.decayDelay).mul(u.decayStagger));
+
+// Free sparks never go to the drawing. Picked by hash, not by index:
+// targets follow the line in order, so a range of indices is a piece of it.
+export const isFreeNode = (u: FireworkUniforms): Node<'bool'> =>
+  sparkRandom(SALT.free).lessThan(u.freeShare);
+
+// Glow left in [0, 1]: free sparks burn out from the burst on, the others
+// from the moment they start to fall.
+export const fadeNode = (u: FireworkUniforms): Node<'float'> => {
+  const isFree = isFreeNode(u);
+  const start = select(isFree, 0, decayStartNode(u));
+  const seconds = select(isFree, u.freeSeconds, u.decaySeconds);
+  return clamp(u.time.sub(start).div(seconds), 0, 1).oneMinus();
+};
 
 export const flickerPhaseNode = (): Node<'float'> =>
   sparkRandom(SALT.flickerPhase).mul(2 * Math.PI);

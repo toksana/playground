@@ -20,6 +20,8 @@ export interface FireworkUniforms {
   springStiffness: UniformNode<'float', number>;
   dampingRatio: UniformNode<'float', number>;
   burstSpeed: UniformNode<'float', number>;
+  freeShare: UniformNode<'float', number>;
+  freeSeconds: UniformNode<'float', number>;
   gravity: UniformNode<'float', number>;
   windX: UniformNode<'float', number>;
   airDrag: UniformNode<'float', number>;
@@ -43,6 +45,8 @@ export const createUniforms = (): FireworkUniforms => ({
   springStiffness: uniform(0),
   dampingRatio: uniform(0),
   burstSpeed: uniform(0),
+  freeShare: uniform(0),
+  freeSeconds: uniform(0),
   gravity: uniform(0),
   windX: uniform(0),
   airDrag: uniform(0),
@@ -65,6 +69,8 @@ export const syncUniforms = (
   u.springStiffness.value = c.springStiffness;
   u.dampingRatio.value = c.dampingRatio;
   u.burstSpeed.value = c.burstSpeed;
+  u.freeShare.value = c.freeShare;
+  u.freeSeconds.value = c.freeSeconds;
   u.gravity.value = c.gravity;
   u.windX.value = c.windX;
   u.airDrag.value = c.airDrag;

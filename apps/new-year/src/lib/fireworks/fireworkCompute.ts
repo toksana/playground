@@ -22,6 +22,7 @@ import { createUniforms, HIDDEN_TIME } from './fireworkUniforms';
 import type { FireworkUniforms } from './fireworkUniforms';
 import {
   decayStartNode,
+  isFreeNode,
   randomDirection,
   SALT,
   sparkRandom,
@@ -88,7 +89,8 @@ const createBurstPass = (
       .assign(randomDirection().mul(u.burstSpeed.mul(share)));
   })().compute(count);
 
-// burst/hold: a damped spring to the target. decay: gravity, wind and drag.
+// burst/hold: a damped spring to the target. decay, and free sparks from the
+// start: gravity, wind and drag.
 const createUpdatePass = (
   { positions, velocities, targets }: FireworkBuffers,
   u: FireworkUniforms,
@@ -99,7 +101,10 @@ const createUpdatePass = (
     const velocity = velocities.element(instanceIndex).toVar();
     const acceleration = vec3(0).toVar();
 
-    If(u.time.lessThan(decayStartNode(u)), () => {
+    const isDrawing = u.time
+      .lessThan(decayStartNode(u))
+      .and(isFreeNode(u).not());
+    If(isDrawing, () => {
       const target = targetNode(targets);
       const k = u.springStiffness;
       const damping = u.dampingRatio.mul(sqrt(k)).mul(2);

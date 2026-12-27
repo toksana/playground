@@ -13,6 +13,10 @@ export interface FireworkConfig {
   dampingRatio: number;
   // Outward speed of the burst impulse, world units per second.
   burstSpeed: number;
+  // Share of sparks that skip the drawing and just fly off, and how long
+  // they glow after the burst.
+  freeShare: number;
+  freeSeconds: number;
   // decay: a = gravity + wind - drag v.
   gravity: number;
   windX: number;
@@ -41,6 +45,8 @@ export const FIREWORK_CONFIG: Readonly<FireworkConfig> = {
   springStiffness: 60,
   dampingRatio: 0.8,
   burstSpeed: 6,
+  freeShare: 0.2,
+  freeSeconds: 1.8,
   gravity: -2.2,
   windX: 0.35,
   airDrag: 1.2,

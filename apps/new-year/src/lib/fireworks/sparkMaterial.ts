@@ -1,7 +1,12 @@
 import { clamp, color, instanceIndex, select, sin, uv } from 'three/tsl';
 import { AdditiveBlending, SpriteNodeMaterial } from 'three/webgpu';
 import type { FireworkSimulation } from './fireworkCompute';
-import { decayStartNode, flickerPhaseNode, glintNode } from './sparkNodes';
+import {
+  decayStartNode,
+  fadeNode,
+  flickerPhaseNode,
+  glintNode,
+} from './sparkNodes';
 
 // Stage 1 checks shape only: one warm colour, no palettes yet.
 const SPARK_COLOR = '#ffd9a8';
@@ -34,7 +39,6 @@ export const createSparkMaterial = ({
   )
     .mul(u.flickerAmount)
     .add(1);
-  const fade = clamp(u.time.sub(decayAt).div(u.decaySeconds), 0, 1).oneMinus();
   const isVisible = u.time.greaterThanEqual(0);
 
   material.positionNode = positions.element(instanceIndex);
@@ -43,7 +47,7 @@ export const createSparkMaterial = ({
     u.sparkBrightness.mul(glintNode()),
   );
   material.opacityNode = select(isVisible, dotNode(), 0)
-    .mul(fade)
+    .mul(fadeNode(u))
     .mul(select(isHolding, flicker, 1));
   return material;
 };

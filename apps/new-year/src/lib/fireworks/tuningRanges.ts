@@ -22,6 +22,8 @@ export const TUNING_RANGES: readonly TuningRange[] = [
   { name: 'springStiffness', min: 5, max: 200, step: 5 },
   { name: 'dampingRatio', min: 0.1, max: 2, step: 0.05 },
   { name: 'burstSpeed', min: 0, max: 20, step: 0.5 },
+  { name: 'freeShare', min: 0, max: 0.6, step: 0.05 },
+  { name: 'freeSeconds', min: 0.3, max: 4, step: 0.1 },
   { name: 'gravity', min: -8, max: 0, step: 0.1 },
   { name: 'windX', min: -2, max: 2, step: 0.05 },
   { name: 'airDrag', min: 0, max: 5, step: 0.1 },
