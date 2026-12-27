@@ -41,9 +41,12 @@
   </tr>
   <tr>
     <td align="center">🎆</td>
-    <td><strong>New Year experiment</strong><br />Coming at the end of December.</td>
+    <td>
+      <strong><a href="apps/new-year">Sparkwish</a></strong><br />
+      Draw a wish and launch it as a firework.
+    </td>
     <td>New Year 2027</td>
-    <td>Coming soon</td>
+    <td><a href="https://playground.oksana.dev/new-year"><strong>Play →</strong></a></td>
   </tr>
 </table>
 
@@ -58,6 +61,7 @@ apps/
   hub/          playground, the catalog (proxies each experiment to its app)
   halloween/    Glowkin, served under basePath /halloween
   christmas/    Snow Globe, served under basePath /christmas
+  new-year/     Sparkwish, served under basePath /new-year
 packages/
   shared/       design tokens, the "← playground" overlay, the experiments registry
 ```
@@ -68,12 +72,13 @@ Requires Node.js and [pnpm](https://pnpm.io).
 
 ```bash
 pnpm install
-pnpm dev          # hub on :3000, halloween on :3001, christmas on :3002
+pnpm dev          # hub on :3000, halloween on :3001, christmas on :3002, new-year on :3003
 ```
 
 - Hub: <http://localhost:3000>
 - Glowkin: <http://localhost:3001/halloween> (also reachable through the hub at <http://localhost:3000/halloween>)
 - Snow Globe: <http://localhost:3002/christmas> (also reachable through the hub at <http://localhost:3000/christmas>)
+- Sparkwish: <http://localhost:3003/new-year> (also reachable through the hub at <http://localhost:3000/new-year>)
 
 ```bash
 pnpm lint
