@@ -27,6 +27,8 @@ export const TUNING_RANGES: readonly TuningRange[] = [
   { name: 'gravity', min: -8, max: 0, step: 0.1 },
   { name: 'windX', min: -2, max: 2, step: 0.05 },
   { name: 'airDrag', min: 0, max: 5, step: 0.1 },
+  { name: 'turbulence', min: 0, max: 15, step: 0.5 },
+  { name: 'turbulenceScale', min: 0.1, max: 4, step: 0.1 },
   { name: 'flickerAmount', min: 0, max: 1, step: 0.05 },
   { name: 'flickerHz', min: 0, max: 20, step: 0.5 },
   { name: 'tapRadius', min: 0.05, max: 1, step: 0.05 },

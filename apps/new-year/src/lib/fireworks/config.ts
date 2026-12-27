@@ -21,6 +21,9 @@ export interface FireworkConfig {
   gravity: number;
   windX: number;
   airDrag: number;
+  // Swirling air in the burst and the decay: push and size of the swirls.
+  turbulence: number;
+  turbulenceScale: number;
   // Sprite size in world units.
   sparkSize: number;
   // Light of one spark at the reference count (see brightness.ts).
@@ -50,6 +53,8 @@ export const FIREWORK_CONFIG: Readonly<FireworkConfig> = {
   gravity: -2.2,
   windX: 0.35,
   airDrag: 1.2,
+  turbulence: 3,
+  turbulenceScale: 0.9,
   sparkSize: 0.045,
   sparkBrightness: 0.35,
   flickerAmount: 0.35,

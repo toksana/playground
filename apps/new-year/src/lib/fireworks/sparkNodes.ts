@@ -47,6 +47,21 @@ export const fadeNode = (u: FireworkUniforms): Node<'float'> => {
   return clamp(u.time.sub(start).div(seconds), 0, 1).oneMinus();
 };
 
+// Swirling air. No component depends on its own axis, so the field has no
+// divergence: sparks curl around instead of bunching up. Cheaper than noise.
+export const swirlNode = (
+  position: Node<'vec3'>,
+  time: Node<'float'>,
+): Node<'vec3'> => {
+  const octave = (p: Node<'vec3'>): Node<'vec3'> =>
+    vec3(
+      sin(p.y.add(time)).add(cos(p.z.mul(1.3).sub(time))),
+      sin(p.z.add(time)).add(cos(p.x.mul(1.3).add(time))),
+      sin(p.x.sub(time)).add(cos(p.y.mul(1.3).add(time))),
+    );
+  return octave(position).add(octave(position.mul(2.3).add(5)).mul(0.5));
+};
+
 export const flickerPhaseNode = (): Node<'float'> =>
   sparkRandom(SALT.flickerPhase).mul(2 * Math.PI);
 

@@ -1,4 +1,5 @@
 import {
+  clamp,
   Fn,
   If,
   instancedArray,
@@ -26,6 +27,7 @@ import {
   randomDirection,
   SALT,
   sparkRandom,
+  swirlNode,
 } from './sparkNodes';
 import {
   packTargets,
@@ -91,6 +93,7 @@ const createBurstPass = (
 
 // burst/hold: a damped spring to the target. decay, and free sparks from the
 // start: gravity, wind and drag.
+// Swirls act on both.
 const createUpdatePass = (
   { positions, velocities, targets }: FireworkBuffers,
   u: FireworkUniforms,
@@ -101,6 +104,9 @@ const createUpdatePass = (
     const velocity = velocities.element(instanceIndex).toVar();
     const acceleration = vec3(0).toVar();
 
+    const swirl = swirlNode(position.mul(u.turbulenceScale), u.time).mul(
+      u.turbulence,
+    );
     const isDrawing = u.time
       .lessThan(decayStartNode(u))
       .and(isFreeNode(u).not());
@@ -108,12 +114,18 @@ const createUpdatePass = (
       const target = targetNode(targets);
       const k = u.springStiffness;
       const damping = u.dampingRatio.mul(sqrt(k)).mul(2);
+      // Gone by the time the shape is held, or the outline would wobble.
+      const calming = clamp(u.time.div(u.holdAfter), 0, 1).oneMinus();
       acceleration.assign(
-        target.sub(position).mul(k).sub(velocity.mul(damping)),
+        target
+          .sub(position)
+          .mul(k)
+          .sub(velocity.mul(damping))
+          .add(swirl.mul(calming)),
       );
     }).Else(() => {
       const forces = vec3(u.windX, u.gravity, 0);
-      acceleration.assign(forces.sub(velocity.mul(u.airDrag)));
+      acceleration.assign(forces.add(swirl).sub(velocity.mul(u.airDrag)));
     });
 
     velocity.addAssign(acceleration.mul(u.delta));
