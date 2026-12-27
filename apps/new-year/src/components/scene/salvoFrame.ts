@@ -66,9 +66,8 @@ export const applyTick = (
 ): void => {
   const { markFading, markDone } = useSkyStore.getState();
   if (events.includes('burst')) simulation.burst(renderer, burstOrigin(view));
-  if (clock.hasBurst && step > 0) {
-    simulation.step(renderer, clock.t - burstStart(tuning), step);
-  }
+  // Also during the ascent: the last salvo's sparks are still falling then.
+  if (step > 0) simulation.step(renderer, step);
   if (events.includes('fading')) markFading(clock.id);
   if (events.includes('done')) {
     simulation.hide();

@@ -50,7 +50,7 @@ export const sparkRandom = (salt: number): Node<'float'> =>
   hash(instanceIndex.add(salt));
 
 export interface FireworkUniforms {
-  // Seconds since the burst; negative during the ascent, so sparks hide.
+  // Seconds since the last burst; negative before the first one.
   time: UniformNode<'float', number>;
   // This frame's step, already clamped.
   delta: UniformNode<'float', number>;
@@ -215,12 +215,8 @@ export interface FireworkSimulation {
   setTargets: (targets: Float32Array) => void;
   // Puts every spark at `origin` with its burst velocity.
   burst: (renderer: WebGPURenderer, origin: Vector3) => void;
-  // One step `timeSinceBurst` seconds after the burst.
-  step: (
-    renderer: WebGPURenderer,
-    timeSinceBurst: number,
-    stepSeconds: number,
-  ) => void;
+  // Moves the sparks of the last burst on, also while the next shell climbs.
+  step: (renderer: WebGPURenderer, stepSeconds: number) => void;
   // Hides every spark until the next burst.
   hide: () => void;
   // Frees the compute pipelines and the targets. Storage buffers are held
@@ -252,10 +248,11 @@ export const createFireworkSimulation = (count: number): FireworkSimulation => {
     setTargets: createSetTargets(buffers.targets, count),
     burst: (renderer, origin) => {
       uniforms.origin.value.copy(origin);
+      uniforms.time.value = 0;
       renderer.compute(burstPass);
     },
-    step: (renderer, timeSinceBurst, stepSeconds) => {
-      uniforms.time.value = timeSinceBurst;
+    step: (renderer, stepSeconds) => {
+      uniforms.time.value += stepSeconds;
       uniforms.delta.value = stepSeconds;
       renderer.compute(updatePass);
     },
