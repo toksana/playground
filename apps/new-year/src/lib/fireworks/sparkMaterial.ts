@@ -1,7 +1,6 @@
 import {
   atan,
   clamp,
-  color,
   instanceIndex,
   min,
   select,
@@ -16,10 +15,8 @@ import {
   fadeNode,
   flickerPhaseNode,
   glintNode,
+  sparkColorNode,
 } from './sparkNodes';
-
-// Stage 1 checks shape only: one warm colour, no palettes yet.
-const SPARK_COLOR = '#ffd9a8';
 
 // A soft round dot: full at the centre, gone at the sprite's edge.
 const dotNode = () => {
@@ -61,7 +58,7 @@ export const createSparkMaterial = ({
   const streak = min(flight.length().mul(u.streak).add(1), u.maxStreak);
   material.rotationNode = atan(flight.y, flight.x.add(STILL_EPSILON));
   material.scaleNode = vec2(streak, 1).mul(u.sparkSize);
-  material.colorNode = color(SPARK_COLOR).mul(
+  material.colorNode = sparkColorNode(u).mul(
     u.sparkBrightness.mul(glintNode()),
   );
   material.opacityNode = select(isVisible, dotNode(), 0)

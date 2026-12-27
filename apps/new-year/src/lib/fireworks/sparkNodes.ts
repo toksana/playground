@@ -7,6 +7,7 @@ import {
   mix,
   select,
   sin,
+  smoothstep,
   sqrt,
   vec3,
 } from 'three/tsl';
@@ -24,6 +25,7 @@ export const SALT = {
   flickerPhase: 5 * SALT_STRIDE,
   glint: 6 * SALT_STRIDE,
   free: 7 * SALT_STRIDE,
+  tint: 8 * SALT_STRIDE,
 } as const;
 
 export const sparkRandom = (salt: number): Node<'float'> =>
@@ -45,6 +47,18 @@ export const fadeNode = (u: FireworkUniforms): Node<'float'> => {
   const start = select(isFree, 0, decayStartNode(u));
   const seconds = select(isFree, u.freeSeconds, u.decaySeconds);
   return clamp(u.time.sub(start).div(seconds), 0, 1).oneMinus();
+};
+
+// How far into the fade a spark has turned into an ember.
+const EMBER_AT = 0.7;
+
+// White-hot at the burst, the palette by the time the shape is held, an
+// ember at the end.
+export const sparkColorNode = (u: FireworkUniforms): Node<'vec3'> => {
+  const tint = mix(u.main, u.accent, sparkRandom(SALT.tint));
+  const cooling = smoothstep(0, u.holdAfter, u.time);
+  const burning = smoothstep(0, EMBER_AT, fadeNode(u).oneMinus());
+  return mix(mix(u.hot, tint, cooling), u.ember, burning);
 };
 
 // Swirling air. No component depends on its own axis, so the field has no

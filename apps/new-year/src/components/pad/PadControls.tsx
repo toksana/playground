@@ -25,10 +25,7 @@ export const PadControls = () => {
         Clear
       </PadButton>
       {PRESETS.map((preset) => (
-        <PadButton
-          key={preset.id}
-          onClick={() => setStrokes(preset.drawing.strokes)}
-        >
+        <PadButton key={preset.id} onClick={() => setStrokes(preset.strokes)}>
           {preset.label}
         </PadButton>
       ))}

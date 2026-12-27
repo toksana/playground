@@ -1,12 +1,18 @@
 import { uniform } from 'three/tsl';
-import { Vector3 } from 'three/webgpu';
+import { Color, Vector3 } from 'three/webgpu';
 import type { UniformNode } from 'three/webgpu';
 import { brightnessFor } from './brightness';
 import type { FireworkConfig } from './config';
+import type { Palette } from './palettes';
 
 export interface FireworkUniforms {
   // Seconds since the last burst; negative before the first one.
   time: UniformNode<'float', number>;
+  // Colours of the current sparks (see palettes.ts).
+  hot: UniformNode<'color', Color>;
+  main: UniformNode<'color', Color>;
+  accent: UniformNode<'color', Color>;
+  ember: UniformNode<'color', Color>;
   // This frame's step, already clamped.
   delta: UniformNode<'float', number>;
   // Where the shell bursts.
@@ -40,6 +46,10 @@ export const HIDDEN_TIME = -1e6;
 
 export const createUniforms = (): FireworkUniforms => ({
   time: uniform(HIDDEN_TIME),
+  hot: uniform(new Color()),
+  main: uniform(new Color()),
+  accent: uniform(new Color()),
+  ember: uniform(new Color()),
   delta: uniform(0),
   origin: uniform(new Vector3()),
   holdAfter: uniform(0),
@@ -90,4 +100,11 @@ export const syncUniforms = (
   u.sparkBrightness.value = brightnessFor(count, c.sparkBrightness);
   u.flickerAmount.value = c.flickerAmount;
   u.flickerHz.value = c.flickerHz;
+};
+
+export const setPaletteUniforms = (u: FireworkUniforms, p: Palette): void => {
+  u.hot.value.set(p.hot);
+  u.main.value.set(p.main);
+  u.accent.value.set(p.accent);
+  u.ember.value.set(p.ember);
 };

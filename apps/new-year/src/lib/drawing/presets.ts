@@ -1,9 +1,9 @@
-import type { Drawing, Point, Stroke } from './types';
+import type { Point, Stroke } from './types';
 
 export interface Preset {
   id: string;
   label: string;
-  drawing: Drawing;
+  strokes: readonly Stroke[];
 }
 
 // Glyphs are drawn in a unit cell (y down, like the pad) and placed into
@@ -76,7 +76,7 @@ const writeGlyphs = (glyphs: readonly Glyph[]): Stroke[] => {
 export const YEAR_PRESET: Preset = {
   id: 'year',
   label: '2027',
-  drawing: { strokes: writeGlyphs([TWO, ZERO, TWO, SEVEN]), palette: 0 },
+  strokes: writeGlyphs([TWO, ZERO, TWO, SEVEN]),
 };
 
 export const PRESETS: readonly Preset[] = [YEAR_PRESET];

@@ -19,8 +19,13 @@ import type {
   Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
-import { createUniforms, HIDDEN_TIME } from './fireworkUniforms';
+import {
+  createUniforms,
+  HIDDEN_TIME,
+  setPaletteUniforms,
+} from './fireworkUniforms';
 import type { FireworkUniforms } from './fireworkUniforms';
+import type { Palette } from './palettes';
 import {
   decayStartNode,
   isFreeNode,
@@ -141,8 +146,8 @@ export interface FireworkSimulation {
   uniforms: FireworkUniforms;
   // Sky targets, TARGET_STRIDE floats each, uploaded before the next pass.
   setTargets: (targets: Float32Array) => void;
-  // Puts every spark at `origin` with its burst velocity.
-  burst: (renderer: WebGPURenderer, origin: Vector3) => void;
+  // Puts every spark at `origin` with its burst velocity, in new colours.
+  burst: (renderer: WebGPURenderer, origin: Vector3, palette: Palette) => void;
   // Moves the sparks of the last burst on, also while the next shell climbs.
   step: (renderer: WebGPURenderer, stepSeconds: number) => void;
   // Hides every spark until the next burst.
@@ -175,7 +180,8 @@ export const createFireworkSimulation = (count: number): FireworkSimulation => {
     velocities: buffers.velocities,
     uniforms,
     setTargets: createSetTargets(buffers.targets, count),
-    burst: (renderer, origin) => {
+    burst: (renderer, origin, palette) => {
+      setPaletteUniforms(uniforms, palette);
       uniforms.origin.value.copy(origin);
       uniforms.time.value = 0;
       renderer.compute(burstPass);

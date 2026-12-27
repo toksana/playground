@@ -15,6 +15,8 @@ export interface Salvo {
   stage: SalvoStage;
   // The drawing as it was at launch: the pad may change mid-flight.
   strokes: readonly Stroke[];
+  // Index into PALETTES, also as it was at launch.
+  palette: number;
 }
 
 interface SkyState {
@@ -36,6 +38,9 @@ interface SkyState {
   addStroke: (stroke: Stroke) => void;
   // Replaces the drawing, e.g. with a preset.
   setStrokes: (strokes: readonly Stroke[]) => void;
+  // Colours of the next launch: an index into PALETTES.
+  palette: number;
+  setPalette: (palette: number) => void;
   undo: () => void;
   clear: () => void;
   salvo: Salvo;
@@ -56,7 +61,7 @@ export const selectHasDrawing = (s: SkyState): boolean => s.strokes.length > 0;
 export const selectCanLaunch = (s: SkyState): boolean =>
   selectHasDrawing(s) && s.salvo.stage !== 'flying';
 
-const IDLE_SALVO: Salvo = { id: 0, stage: 'idle', strokes: [] };
+const IDLE_SALVO: Salvo = { id: 0, stage: 'idle', strokes: [], palette: 0 };
 
 const advanceSalvo = (
   s: SkyState,
@@ -89,13 +94,22 @@ export const useSkyStore = create<SkyState>()((set) => ({
   addStroke: (stroke) =>
     set((s) => (stroke.length > 0 ? { strokes: [...s.strokes, stroke] } : s)),
   setStrokes: (strokes) => set({ strokes }),
+  palette: 0,
+  setPalette: (palette) => set({ palette }),
   undo: () => set((s) => ({ strokes: s.strokes.slice(0, -1) })),
   clear: () => set({ strokes: [] }),
   salvo: IDLE_SALVO,
   launch: () =>
     set((s) =>
       selectCanLaunch(s)
-        ? { salvo: { id: s.salvo.id + 1, stage: 'flying', strokes: s.strokes } }
+        ? {
+            salvo: {
+              id: s.salvo.id + 1,
+              stage: 'flying',
+              strokes: s.strokes,
+              palette: s.palette,
+            },
+          }
         : s,
     ),
   markFading: (id) => set((s) => advanceSalvo(s, id, 'fading')),

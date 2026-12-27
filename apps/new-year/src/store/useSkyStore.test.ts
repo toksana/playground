@@ -167,6 +167,19 @@ describe('salvo', () => {
     expect(useSkyStore.getState()).toBe(before);
   });
 
+  it('keeps the colours a salvo was launched with', () => {
+    const [launched, next] = faker.helpers.arrayElements([0, 1, 2], 2);
+    useSkyStore.getState().setStrokes(makeStrokes());
+    useSkyStore.getState().setPalette(launched);
+
+    useSkyStore.getState().launch();
+    useSkyStore.getState().setPalette(next);
+
+    const { palette, salvo } = useSkyStore.getState();
+    expect(salvo.palette).toBe(launched);
+    expect(palette).toBe(next);
+  });
+
   it('launches a snapshot of the drawing and blocks a second launch', () => {
     const strokes = makeStrokes();
     useSkyStore.getState().setStrokes(strokes);
@@ -176,7 +189,12 @@ describe('salvo', () => {
     flying.clear();
     flying.launch();
 
-    expect(flying.salvo).toEqual({ id: 1, stage: 'flying', strokes });
+    expect(flying.salvo).toEqual({
+      id: 1,
+      stage: 'flying',
+      strokes,
+      palette: 0,
+    });
     expect(selectCanLaunch(flying)).toBe(false);
     expect(useSkyStore.getState().salvo).toBe(flying.salvo);
   });
