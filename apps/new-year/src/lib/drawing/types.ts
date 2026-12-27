@@ -8,12 +8,6 @@ export interface Point {
 // The points of one pointer press, in input order. One point = a tap.
 export type Stroke = readonly Point[];
 
-export interface Drawing {
-  strokes: readonly Stroke[];
-  // Index into the palettes; stage 1 has a single colour.
-  palette: number;
-}
-
 // The part of the sky a drawing is fitted into, in world units.
 export interface SkyFrame {
   center: Point;

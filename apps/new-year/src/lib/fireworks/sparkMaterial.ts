@@ -1,10 +1,23 @@
-import { clamp, color, instanceIndex, select, sin, uv } from 'three/tsl';
+import {
+  atan,
+  clamp,
+  instanceIndex,
+  min,
+  select,
+  sin,
+  uv,
+  vec2,
+} from 'three/tsl';
 import { AdditiveBlending, SpriteNodeMaterial } from 'three/webgpu';
 import type { FireworkSimulation } from './fireworkCompute';
-import { decayStartNode, flickerPhaseNode } from './fireworkCompute';
-
-// Stage 1 checks shape only: one warm colour, no palettes yet.
-const SPARK_COLOR = '#ffd9a8';
+import {
+  decayStartNode,
+  fadeInNode,
+  fadeNode,
+  flickerPhaseNode,
+  glintNode,
+  sparkColorNode,
+} from './sparkNodes';
 
 // A soft round dot: full at the centre, gone at the sprite's edge.
 const dotNode = () => {
@@ -12,9 +25,13 @@ const dotNode = () => {
   return edge.mul(edge);
 };
 
+// atan(0, 0) is undefined on the GPU and would lose a spark that stands still.
+const STILL_EPSILON = 1e-5;
+
 // Additive sprites, one per spark, placed by the simulation buffer.
 export const createSparkMaterial = ({
   positions,
+  velocities,
   uniforms: u,
 }: FireworkSimulation): SpriteNodeMaterial => {
   const material = new SpriteNodeMaterial({
@@ -34,14 +51,20 @@ export const createSparkMaterial = ({
   )
     .mul(u.flickerAmount)
     .add(1);
-  const fade = clamp(u.time.sub(decayAt).div(u.decaySeconds), 0, 1).oneMinus();
   const isVisible = u.time.greaterThanEqual(0);
 
   material.positionNode = positions.element(instanceIndex);
-  material.scaleNode = u.sparkSize;
-  material.colorNode = color(SPARK_COLOR);
+  // The camera looks almost straight down z, so x and y are the screen axes.
+  const flight = velocities.element(instanceIndex).xy;
+  const streak = min(flight.length().mul(u.streak).add(1), u.maxStreak);
+  material.rotationNode = atan(flight.y, flight.x.add(STILL_EPSILON));
+  material.scaleNode = vec2(streak, 1).mul(u.sparkSize);
+  material.colorNode = sparkColorNode(u).mul(
+    u.sparkBrightness.mul(glintNode()),
+  );
   material.opacityNode = select(isVisible, dotNode(), 0)
-    .mul(fade)
+    .mul(fadeInNode(u))
+    .mul(fadeNode(u))
     .mul(select(isHolding, flicker, 1));
   return material;
 };

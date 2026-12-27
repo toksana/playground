@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { useSkyStore } from '@/store/useSkyStore';
 import { PadControls } from './PadControls';
+import { PaletteSwatches } from './PaletteSwatches';
 import { usePadCanvas } from './usePadCanvas';
 import { useStrokeCapture } from './useStrokeCapture';
 
@@ -20,7 +21,7 @@ export const DrawPad = () => {
     <section
       aria-label="Draw your firework"
       inert={isFlying}
-      className={`fixed inset-x-0 bottom-0 flex flex-col items-center gap-3 px-4 pb-[calc(max(1rem,env(safe-area-inset-bottom))+0.5rem)] transition-[opacity,translate] duration-500 ${
+      className={`fixed inset-x-0 bottom-0 flex flex-col items-center gap-3 px-4 pb-[calc(max(1rem,env(safe-area-inset-bottom))+0.5rem)] transition-[opacity,translate] duration-500 motion-reduce:translate-none ${
         isFlying ? 'translate-y-8 opacity-0' : 'opacity-100'
       }`}
     >
@@ -30,6 +31,7 @@ export const DrawPad = () => {
         className="aspect-square w-[min(80vw,22rem,45svh)] cursor-crosshair touch-none rounded-2xl border border-(--accent)/30 bg-white/4"
         {...handlers}
       />
+      <PaletteSwatches />
       <PadControls />
     </section>
   );

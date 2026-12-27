@@ -5,7 +5,7 @@ const xsOf = (points: readonly { x: number }[]) => points.map((p) => p.x);
 
 describe('PRESETS', () => {
   it('keeps every preset point on the pad', () => {
-    const points = PRESETS.flatMap((preset) => preset.drawing.strokes.flat());
+    const points = PRESETS.flatMap((preset) => preset.strokes.flat());
 
     points.forEach((p) => {
       expect(p.x).toBeGreaterThanOrEqual(0);
@@ -24,7 +24,7 @@ describe('PRESETS', () => {
 
 describe('YEAR_PRESET', () => {
   it('writes four digits left to right without overlap', () => {
-    const { strokes } = YEAR_PRESET.drawing;
+    const { strokes } = YEAR_PRESET;
 
     const spans = strokes.map((s) => ({
       min: Math.min(...xsOf(s)),
@@ -38,7 +38,7 @@ describe('YEAR_PRESET', () => {
   });
 
   it('is centred on the pad', () => {
-    const xs = xsOf(YEAR_PRESET.drawing.strokes.flat());
+    const xs = xsOf(YEAR_PRESET.strokes.flat());
 
     expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(0.5);
   });

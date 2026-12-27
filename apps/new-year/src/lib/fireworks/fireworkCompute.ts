@@ -1,29 +1,40 @@
 import {
-  cos,
-  float,
+  clamp,
   Fn,
-  hash,
   If,
   instancedArray,
   instanceIndex,
   int,
   ivec2,
   mix,
-  sin,
   sqrt,
   textureLoad,
-  uniform,
   vec3,
 } from 'three/tsl';
-import { DataTexture, FloatType, RGBAFormat, Vector3 } from 'three/webgpu';
+import { DataTexture, FloatType, RGBAFormat } from 'three/webgpu';
 import type {
   ComputeNode,
   Node,
   StorageBufferNode,
-  UniformNode,
+  Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
-import type { FireworkConfig } from './config';
+import {
+  createUniforms,
+  HIDDEN_TIME,
+  setPaletteUniforms,
+} from './fireworkUniforms';
+import type { FireworkUniforms } from './fireworkUniforms';
+import type { Palette } from './palettes';
+import {
+  decayStartNode,
+  isFreeNode,
+  lightnessNode,
+  randomDirection,
+  SALT,
+  sparkRandom,
+  swirlNode,
+} from './sparkNodes';
 import {
   packTargets,
   TARGET_TEXTURE_WIDTH,
@@ -31,101 +42,9 @@ import {
   TEXEL_STRIDE,
 } from './targetTexture';
 
-// hash() works on uints: each per-spark random value reads hash(index + salt).
-// Salts are 2^20 apart, so their ranges never overlap below a million sparks.
-const SALT_STRIDE = 1 << 20;
-const SALT = {
-  directionZ: 1 * SALT_STRIDE,
-  directionAngle: 2 * SALT_STRIDE,
-  burstSpeed: 3 * SALT_STRIDE,
-  decayDelay: 4 * SALT_STRIDE,
-  flickerPhase: 5 * SALT_STRIDE,
-} as const;
-
 // Slowest burst speed as a share of the fastest: sparks leave in a cloud,
 // not a thin shell.
 const MIN_BURST_SPEED_SHARE = 0.35;
-
-export const sparkRandom = (salt: number): Node<'float'> =>
-  hash(instanceIndex.add(salt));
-
-export interface FireworkUniforms {
-  // Seconds since the burst; negative during the ascent, so sparks hide.
-  time: UniformNode<'float', number>;
-  // This frame's step, already clamped.
-  delta: UniformNode<'float', number>;
-  // Where the shell bursts.
-  origin: UniformNode<'vec3', Vector3>;
-  // Seconds after the burst at which the shape is held.
-  holdAfter: UniformNode<'float', number>;
-  // Seconds after the burst at which the first sparks start to fall.
-  decayAfter: UniformNode<'float', number>;
-  decayStagger: UniformNode<'float', number>;
-  decaySeconds: UniformNode<'float', number>;
-  springStiffness: UniformNode<'float', number>;
-  dampingRatio: UniformNode<'float', number>;
-  burstSpeed: UniformNode<'float', number>;
-  gravity: UniformNode<'float', number>;
-  windX: UniformNode<'float', number>;
-  airDrag: UniformNode<'float', number>;
-  sparkSize: UniformNode<'float', number>;
-  flickerAmount: UniformNode<'float', number>;
-  flickerHz: UniformNode<'float', number>;
-}
-
-// Before the first launch: far before any burst, so nothing shows.
-const HIDDEN_TIME = -1e6;
-
-const createUniforms = (): FireworkUniforms => ({
-  time: uniform(HIDDEN_TIME),
-  delta: uniform(0),
-  origin: uniform(new Vector3()),
-  holdAfter: uniform(0),
-  decayAfter: uniform(0),
-  decayStagger: uniform(0),
-  decaySeconds: uniform(1),
-  springStiffness: uniform(0),
-  dampingRatio: uniform(0),
-  burstSpeed: uniform(0),
-  gravity: uniform(0),
-  windX: uniform(0),
-  airDrag: uniform(0),
-  sparkSize: uniform(0),
-  flickerAmount: uniform(0),
-  flickerHz: uniform(0),
-});
-
-// Copies the tuning into the uniforms; cheap, so it runs every frame.
-export const syncUniforms = (u: FireworkUniforms, c: FireworkConfig): void => {
-  u.holdAfter.value = c.burstSeconds;
-  u.decayAfter.value = c.burstSeconds + c.holdSeconds;
-  u.decayStagger.value = c.decayStagger;
-  u.decaySeconds.value = c.decaySeconds;
-  u.springStiffness.value = c.springStiffness;
-  u.dampingRatio.value = c.dampingRatio;
-  u.burstSpeed.value = c.burstSpeed;
-  u.gravity.value = c.gravity;
-  u.windX.value = c.windX;
-  u.airDrag.value = c.airDrag;
-  u.sparkSize.value = c.sparkSize;
-  u.flickerAmount.value = c.flickerAmount;
-  u.flickerHz.value = c.flickerHz;
-};
-
-// Seconds after the burst at which this spark starts to fall.
-export const decayStartNode = (u: FireworkUniforms): Node<'float'> =>
-  u.decayAfter.add(sparkRandom(SALT.decayDelay).mul(u.decayStagger));
-
-export const flickerPhaseNode = (): Node<'float'> =>
-  sparkRandom(SALT.flickerPhase).mul(2 * Math.PI);
-
-// Uniform on the unit sphere.
-const randomDirection = (): Node<'vec3'> => {
-  const z = sparkRandom(SALT.directionZ).mul(2).sub(1);
-  const angle = sparkRandom(SALT.directionAngle).mul(2 * Math.PI);
-  const ring = sqrt(float(1).sub(z.mul(z)));
-  return vec3(cos(angle).mul(ring), sin(angle).mul(ring), z);
-};
 
 interface TargetStore {
   texture: DataTexture;
@@ -164,21 +83,26 @@ interface FireworkBuffers {
   targets: TargetStore;
 }
 
-// Every spark at the shell, flying outwards.
+// Every spark at the shell, flying outwards; with reduced motion, already on
+// the drawing (calmConfig leaves it no speed).
 const createBurstPass = (
-  { positions, velocities }: FireworkBuffers,
+  { positions, velocities, targets }: FireworkBuffers,
   u: FireworkUniforms,
   count: number,
 ): ComputeNode =>
   Fn(() => {
     const share = mix(MIN_BURST_SPEED_SHARE, 1, sparkRandom(SALT.burstSpeed));
-    positions.element(instanceIndex).assign(u.origin);
+    positions
+      .element(instanceIndex)
+      .assign(mix(u.origin, targetNode(targets), u.isCalm));
     velocities
       .element(instanceIndex)
       .assign(randomDirection().mul(u.burstSpeed.mul(share)));
   })().compute(count);
 
-// burst/hold: a damped spring to the target. decay: gravity, wind and drag.
+// burst/hold: a damped spring to the target. decay, and free sparks from the
+// start: gravity, wind and drag.
+// Swirls act on both.
 const createUpdatePass = (
   { positions, velocities, targets }: FireworkBuffers,
   u: FireworkUniforms,
@@ -189,16 +113,28 @@ const createUpdatePass = (
     const velocity = velocities.element(instanceIndex).toVar();
     const acceleration = vec3(0).toVar();
 
-    If(u.time.lessThan(decayStartNode(u)), () => {
+    const swirl = swirlNode(position.mul(u.turbulenceScale), u.time).mul(
+      u.turbulence.mul(lightnessNode()),
+    );
+    const isDrawing = u.time
+      .lessThan(decayStartNode(u))
+      .and(isFreeNode(u).not());
+    If(isDrawing, () => {
       const target = targetNode(targets);
       const k = u.springStiffness;
       const damping = u.dampingRatio.mul(sqrt(k)).mul(2);
+      // Gone by the time the shape is held, or the outline would wobble.
+      const calming = clamp(u.time.div(u.holdAfter), 0, 1).oneMinus();
       acceleration.assign(
-        target.sub(position).mul(k).sub(velocity.mul(damping)),
+        target
+          .sub(position)
+          .mul(k)
+          .sub(velocity.mul(damping))
+          .add(swirl.mul(calming)),
       );
     }).Else(() => {
       const forces = vec3(u.windX, u.gravity, 0);
-      acceleration.assign(forces.sub(velocity.mul(u.airDrag)));
+      acceleration.assign(forces.add(swirl).sub(velocity.mul(u.airDrag)));
     });
 
     velocity.addAssign(acceleration.mul(u.delta));
@@ -207,20 +143,24 @@ const createUpdatePass = (
     velocities.element(instanceIndex).assign(velocity);
   })().compute(count);
 
+export interface BurstOptions {
+  // Where the shell bursts.
+  origin: Vector3;
+  palette: Palette;
+  isCalm: boolean;
+}
+
 export interface FireworkSimulation {
   count: number;
   positions: StorageBufferNode<'vec3'>;
+  velocities: StorageBufferNode<'vec3'>;
   uniforms: FireworkUniforms;
   // Sky targets, TARGET_STRIDE floats each, uploaded before the next pass.
   setTargets: (targets: Float32Array) => void;
-  // Puts every spark at `origin` with its burst velocity.
-  burst: (renderer: WebGPURenderer, origin: Vector3) => void;
-  // One step `timeSinceBurst` seconds after the burst.
-  step: (
-    renderer: WebGPURenderer,
-    timeSinceBurst: number,
-    stepSeconds: number,
-  ) => void;
+  // Starts a new salvo from the uploaded targets.
+  burst: (renderer: WebGPURenderer, options: BurstOptions) => void;
+  // Moves the sparks of the last burst on, also while the next shell climbs.
+  step: (renderer: WebGPURenderer, stepSeconds: number) => void;
   // Hides every spark until the next burst.
   hide: () => void;
   // Frees the compute pipelines and the targets. Storage buffers are held
@@ -248,14 +188,18 @@ export const createFireworkSimulation = (count: number): FireworkSimulation => {
   return {
     count,
     positions: buffers.positions,
+    velocities: buffers.velocities,
     uniforms,
     setTargets: createSetTargets(buffers.targets, count),
-    burst: (renderer, origin) => {
+    burst: (renderer, { origin, palette, isCalm }) => {
+      uniforms.isCalm.value = isCalm ? 1 : 0;
+      setPaletteUniforms(uniforms, palette);
       uniforms.origin.value.copy(origin);
+      uniforms.time.value = 0;
       renderer.compute(burstPass);
     },
-    step: (renderer, timeSinceBurst, stepSeconds) => {
-      uniforms.time.value = timeSinceBurst;
+    step: (renderer, stepSeconds) => {
+      uniforms.time.value += stepSeconds;
       uniforms.delta.value = stepSeconds;
       renderer.compute(updatePass);
     },

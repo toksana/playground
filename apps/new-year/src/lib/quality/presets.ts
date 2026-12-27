@@ -15,6 +15,8 @@ export interface QualityPreset {
   forceWebGL: boolean;
   particleCount: number;
   maxDpr: number;
+  // Resolution of the glow as a share of the screen's; it is blurry anyway.
+  bloomScale: number;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
@@ -23,18 +25,21 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
     forceWebGL: false,
     particleCount: 200_000,
     maxDpr: 2,
+    bloomScale: 0.5,
   },
   low: {
     level: 'low',
     forceWebGL: false,
     particleCount: 60_000,
     maxDpr: 1.5,
+    bloomScale: 0.25,
   },
   fallback: {
     level: 'fallback',
     forceWebGL: true,
     particleCount: 20_000,
     maxDpr: 1,
+    bloomScale: 0.25,
   },
 };
 
