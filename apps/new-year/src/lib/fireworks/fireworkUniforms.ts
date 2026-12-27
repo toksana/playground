@@ -1,6 +1,7 @@
 import { uniform } from 'three/tsl';
 import { Vector3 } from 'three/webgpu';
 import type { UniformNode } from 'three/webgpu';
+import { brightnessFor } from './brightness';
 import type { FireworkConfig } from './config';
 
 export interface FireworkUniforms {
@@ -23,6 +24,7 @@ export interface FireworkUniforms {
   windX: UniformNode<'float', number>;
   airDrag: UniformNode<'float', number>;
   sparkSize: UniformNode<'float', number>;
+  sparkBrightness: UniformNode<'float', number>;
   flickerAmount: UniformNode<'float', number>;
   flickerHz: UniformNode<'float', number>;
 }
@@ -45,12 +47,17 @@ export const createUniforms = (): FireworkUniforms => ({
   windX: uniform(0),
   airDrag: uniform(0),
   sparkSize: uniform(0),
+  sparkBrightness: uniform(0),
   flickerAmount: uniform(0),
   flickerHz: uniform(0),
 });
 
 // Copies the tuning into the uniforms; cheap, so it runs every frame.
-export const syncUniforms = (u: FireworkUniforms, c: FireworkConfig): void => {
+export const syncUniforms = (
+  u: FireworkUniforms,
+  c: FireworkConfig,
+  count: number,
+): void => {
   u.holdAfter.value = c.burstSeconds;
   u.decayAfter.value = c.burstSeconds + c.holdSeconds;
   u.decayStagger.value = c.decayStagger;
@@ -62,6 +69,7 @@ export const syncUniforms = (u: FireworkUniforms, c: FireworkConfig): void => {
   u.windX.value = c.windX;
   u.airDrag.value = c.airDrag;
   u.sparkSize.value = c.sparkSize;
+  u.sparkBrightness.value = brightnessFor(count, c.sparkBrightness);
   u.flickerAmount.value = c.flickerAmount;
   u.flickerHz.value = c.flickerHz;
 };

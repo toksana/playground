@@ -37,7 +37,7 @@ export const useSalvo = (
       aimSalvo(simulation, salvo.strokes, viewport);
       clock.current = startClock(salvo.id);
     }
-    syncUniforms(simulation.uniforms, tuning);
+    syncUniforms(simulation.uniforms, tuning, simulation.count);
     const tick = advanceClock(clock.current, delta, tuning);
     clock.current = tick.clock;
     applyTick(tick, simulation, asWebGPURenderer(gl), viewport);

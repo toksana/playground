@@ -11,6 +11,7 @@ export interface TuningRange {
 // "if it doesn't read" list first: size, spread, hold, depth.
 export const TUNING_RANGES: readonly TuningRange[] = [
   { name: 'sparkSize', min: 0.005, max: 0.15, step: 0.005 },
+  { name: 'sparkBrightness', min: 0.02, max: 2, step: 0.01 },
   { name: 'lineSpread', min: 0, max: 0.4, step: 0.01 },
   { name: 'holdSeconds', min: 0.2, max: 3, step: 0.1 },
   { name: 'depthSpread', min: 0, max: 1.5, step: 0.05 },

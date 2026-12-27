@@ -1,4 +1,13 @@
-import { cos, float, hash, instanceIndex, sin, sqrt, vec3 } from 'three/tsl';
+import {
+  cos,
+  float,
+  hash,
+  instanceIndex,
+  mix,
+  sin,
+  sqrt,
+  vec3,
+} from 'three/tsl';
 import type { Node } from 'three/webgpu';
 import type { FireworkUniforms } from './fireworkUniforms';
 
@@ -11,6 +20,7 @@ export const SALT = {
   burstSpeed: 3 * SALT_STRIDE,
   decayDelay: 4 * SALT_STRIDE,
   flickerPhase: 5 * SALT_STRIDE,
+  glint: 6 * SALT_STRIDE,
 } as const;
 
 export const sparkRandom = (salt: number): Node<'float'> =>
@@ -22,6 +32,15 @@ export const decayStartNode = (u: FireworkUniforms): Node<'float'> =>
 
 export const flickerPhaseNode = (): Node<'float'> =>
   sparkRandom(SALT.flickerPhase).mul(2 * Math.PI);
+
+// Most sparks are dim and a few are bright, so single sparks stay visible
+// inside a dense line. The mean is about 1.
+const GLINT_POWER = 6;
+const GLINT_DIM = 0.4;
+const GLINT_BRIGHT = 4.6;
+
+export const glintNode = (): Node<'float'> =>
+  mix(GLINT_DIM, GLINT_BRIGHT, sparkRandom(SALT.glint).pow(GLINT_POWER));
 
 // Uniform on the unit sphere.
 export const randomDirection = (): Node<'vec3'> => {

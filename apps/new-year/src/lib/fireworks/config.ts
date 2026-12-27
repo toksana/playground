@@ -19,6 +19,8 @@ export interface FireworkConfig {
   airDrag: number;
   // Sprite size in world units.
   sparkSize: number;
+  // Light of one spark at the reference count (see brightness.ts).
+  sparkBrightness: number;
   // hold: brightness swings this much around 1, each spark in its own phase.
   flickerAmount: number;
   flickerHz: number;
@@ -43,6 +45,7 @@ export const FIREWORK_CONFIG: Readonly<FireworkConfig> = {
   windX: 0.35,
   airDrag: 1.2,
   sparkSize: 0.045,
+  sparkBrightness: 0.35,
   flickerAmount: 0.35,
   flickerHz: 7,
   lineSpread: 0.05,
