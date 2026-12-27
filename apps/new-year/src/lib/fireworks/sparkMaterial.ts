@@ -12,6 +12,7 @@ import { AdditiveBlending, SpriteNodeMaterial } from 'three/webgpu';
 import type { FireworkSimulation } from './fireworkCompute';
 import {
   decayStartNode,
+  fadeInNode,
   fadeNode,
   flickerPhaseNode,
   glintNode,
@@ -62,6 +63,7 @@ export const createSparkMaterial = ({
     u.sparkBrightness.mul(glintNode()),
   );
   material.opacityNode = select(isVisible, dotNode(), 0)
+    .mul(fadeInNode(u))
     .mul(fadeNode(u))
     .mul(select(isHolding, flicker, 1));
   return material;

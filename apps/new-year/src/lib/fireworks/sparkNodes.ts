@@ -4,6 +4,7 @@ import {
   float,
   hash,
   instanceIndex,
+  max,
   mix,
   select,
   sin,
@@ -40,6 +41,9 @@ export const decayStartNode = (u: FireworkUniforms): Node<'float'> =>
 export const isFreeNode = (u: FireworkUniforms): Node<'bool'> =>
   sparkRandom(SALT.free).lessThan(u.freeShare);
 
+// Keeps the division finite when the fade-in is tuned down to zero.
+const MIN_FADE_SECONDS = 1e-3;
+
 // Glow left in [0, 1]: free sparks burn out from the burst on, the others
 // from the moment they start to fall.
 export const fadeNode = (u: FireworkUniforms): Node<'float'> => {
@@ -48,6 +52,9 @@ export const fadeNode = (u: FireworkUniforms): Node<'float'> => {
   const seconds = select(isFree, u.freeSeconds, u.decaySeconds);
   return clamp(u.time.sub(start).div(seconds), 0, 1).oneMinus();
 };
+
+export const fadeInNode = (u: FireworkUniforms): Node<'float'> =>
+  clamp(u.time.div(max(u.fadeInSeconds, MIN_FADE_SECONDS)), 0, 1);
 
 // How far into the fade a spark has turned into an ember.
 const EMBER_AT = 0.7;

@@ -82,15 +82,18 @@ interface FireworkBuffers {
   targets: TargetStore;
 }
 
-// Every spark at the shell, flying outwards.
+// Every spark at the shell, flying outwards; with reduced motion, already on
+// the drawing (calmConfig leaves it no speed).
 const createBurstPass = (
-  { positions, velocities }: FireworkBuffers,
+  { positions, velocities, targets }: FireworkBuffers,
   u: FireworkUniforms,
   count: number,
 ): ComputeNode =>
   Fn(() => {
     const share = mix(MIN_BURST_SPEED_SHARE, 1, sparkRandom(SALT.burstSpeed));
-    positions.element(instanceIndex).assign(u.origin);
+    positions
+      .element(instanceIndex)
+      .assign(mix(u.origin, targetNode(targets), u.isCalm));
     velocities
       .element(instanceIndex)
       .assign(randomDirection().mul(u.burstSpeed.mul(share)));
@@ -139,6 +142,13 @@ const createUpdatePass = (
     velocities.element(instanceIndex).assign(velocity);
   })().compute(count);
 
+export interface BurstOptions {
+  // Where the shell bursts.
+  origin: Vector3;
+  palette: Palette;
+  isCalm: boolean;
+}
+
 export interface FireworkSimulation {
   count: number;
   positions: StorageBufferNode<'vec3'>;
@@ -146,8 +156,8 @@ export interface FireworkSimulation {
   uniforms: FireworkUniforms;
   // Sky targets, TARGET_STRIDE floats each, uploaded before the next pass.
   setTargets: (targets: Float32Array) => void;
-  // Puts every spark at `origin` with its burst velocity, in new colours.
-  burst: (renderer: WebGPURenderer, origin: Vector3, palette: Palette) => void;
+  // Starts a new salvo from the uploaded targets.
+  burst: (renderer: WebGPURenderer, options: BurstOptions) => void;
   // Moves the sparks of the last burst on, also while the next shell climbs.
   step: (renderer: WebGPURenderer, stepSeconds: number) => void;
   // Hides every spark until the next burst.
@@ -180,7 +190,8 @@ export const createFireworkSimulation = (count: number): FireworkSimulation => {
     velocities: buffers.velocities,
     uniforms,
     setTargets: createSetTargets(buffers.targets, count),
-    burst: (renderer, origin, palette) => {
+    burst: (renderer, { origin, palette, isCalm }) => {
+      uniforms.isCalm.value = isCalm ? 1 : 0;
       setPaletteUniforms(uniforms, palette);
       uniforms.origin.value.copy(origin);
       uniforms.time.value = 0;

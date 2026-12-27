@@ -21,6 +21,7 @@ export const TUNING_RANGES: readonly TuningRange[] = [
   { name: 'burstSeconds', min: 0.2, max: 2, step: 0.05 },
   { name: 'decaySeconds', min: 0.5, max: 5, step: 0.1 },
   { name: 'decayStagger', min: 0, max: 1.5, step: 0.05 },
+  { name: 'fadeInSeconds', min: 0, max: 1.5, step: 0.02 },
   { name: 'springStiffness', min: 5, max: 200, step: 5 },
   { name: 'dampingRatio', min: 0.1, max: 2, step: 0.05 },
   { name: 'burstSpeed', min: 0, max: 20, step: 0.5 },

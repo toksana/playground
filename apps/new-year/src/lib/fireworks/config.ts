@@ -8,6 +8,8 @@ export interface FireworkConfig {
   holdSeconds: number;
   decaySeconds: number;
   decayStagger: number;
+  // Sparks light up over this long, so the burst is not a single flash.
+  fadeInSeconds: number;
   // burst/hold: a = k (target - p) - 2 zeta sqrt(k) v.
   springStiffness: number;
   dampingRatio: number;
@@ -47,6 +49,7 @@ export const FIREWORK_CONFIG: Readonly<FireworkConfig> = {
   holdSeconds: 1.0,
   decaySeconds: 2.5,
   decayStagger: 0.4,
+  fadeInSeconds: 0.12,
   // sqrt(60) ≈ 7.7 rad/s: with zeta 0.8 it settles in about 0.6 s, inside
   // the burst, with a small overshoot.
   springStiffness: 60,

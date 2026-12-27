@@ -23,6 +23,9 @@ export interface FireworkUniforms {
   decayAfter: UniformNode<'float', number>;
   decayStagger: UniformNode<'float', number>;
   decaySeconds: UniformNode<'float', number>;
+  fadeInSeconds: UniformNode<'float', number>;
+  // 1 = reduced motion: sparks start on the drawing instead of the shell.
+  isCalm: UniformNode<'float', number>;
   springStiffness: UniformNode<'float', number>;
   dampingRatio: UniformNode<'float', number>;
   burstSpeed: UniformNode<'float', number>;
@@ -56,6 +59,8 @@ export const createUniforms = (): FireworkUniforms => ({
   decayAfter: uniform(0),
   decayStagger: uniform(0),
   decaySeconds: uniform(1),
+  fadeInSeconds: uniform(0),
+  isCalm: uniform(0),
   springStiffness: uniform(0),
   dampingRatio: uniform(0),
   burstSpeed: uniform(0),
@@ -84,6 +89,7 @@ export const syncUniforms = (
   u.decayAfter.value = c.burstSeconds + c.holdSeconds;
   u.decayStagger.value = c.decayStagger;
   u.decaySeconds.value = c.decaySeconds;
+  u.fadeInSeconds.value = c.fadeInSeconds;
   u.springStiffness.value = c.springStiffness;
   u.dampingRatio.value = c.dampingRatio;
   u.burstSpeed.value = c.burstSpeed;

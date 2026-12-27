@@ -21,7 +21,7 @@ export const DrawPad = () => {
     <section
       aria-label="Draw your firework"
       inert={isFlying}
-      className={`fixed inset-x-0 bottom-0 flex flex-col items-center gap-3 px-4 pb-[calc(max(1rem,env(safe-area-inset-bottom))+0.5rem)] transition-[opacity,translate] duration-500 ${
+      className={`fixed inset-x-0 bottom-0 flex flex-col items-center gap-3 px-4 pb-[calc(max(1rem,env(safe-area-inset-bottom))+0.5rem)] transition-[opacity,translate] duration-500 motion-reduce:translate-none ${
         isFlying ? 'translate-y-8 opacity-0' : 'opacity-100'
       }`}
     >
