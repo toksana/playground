@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Mesh } from 'three/webgpu';
-import { syncUniforms } from '@/lib/fireworks/fireworkCompute';
 import type { FireworkSimulation } from '@/lib/fireworks/fireworkCompute';
+import { syncUniforms } from '@/lib/fireworks/fireworkUniforms';
 import {
   advanceClock,
   IDLE_CLOCK,

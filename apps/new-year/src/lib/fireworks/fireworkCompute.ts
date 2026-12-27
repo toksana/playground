@@ -1,29 +1,31 @@
 import {
-  cos,
-  float,
   Fn,
-  hash,
   If,
   instancedArray,
   instanceIndex,
   int,
   ivec2,
   mix,
-  sin,
   sqrt,
   textureLoad,
-  uniform,
   vec3,
 } from 'three/tsl';
-import { DataTexture, FloatType, RGBAFormat, Vector3 } from 'three/webgpu';
+import { DataTexture, FloatType, RGBAFormat } from 'three/webgpu';
 import type {
   ComputeNode,
   Node,
   StorageBufferNode,
-  UniformNode,
+  Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
-import type { FireworkConfig } from './config';
+import { createUniforms, HIDDEN_TIME } from './fireworkUniforms';
+import type { FireworkUniforms } from './fireworkUniforms';
+import {
+  decayStartNode,
+  randomDirection,
+  SALT,
+  sparkRandom,
+} from './sparkNodes';
 import {
   packTargets,
   TARGET_TEXTURE_WIDTH,
@@ -31,101 +33,9 @@ import {
   TEXEL_STRIDE,
 } from './targetTexture';
 
-// hash() works on uints: each per-spark random value reads hash(index + salt).
-// Salts are 2^20 apart, so their ranges never overlap below a million sparks.
-const SALT_STRIDE = 1 << 20;
-const SALT = {
-  directionZ: 1 * SALT_STRIDE,
-  directionAngle: 2 * SALT_STRIDE,
-  burstSpeed: 3 * SALT_STRIDE,
-  decayDelay: 4 * SALT_STRIDE,
-  flickerPhase: 5 * SALT_STRIDE,
-} as const;
-
 // Slowest burst speed as a share of the fastest: sparks leave in a cloud,
 // not a thin shell.
 const MIN_BURST_SPEED_SHARE = 0.35;
-
-export const sparkRandom = (salt: number): Node<'float'> =>
-  hash(instanceIndex.add(salt));
-
-export interface FireworkUniforms {
-  // Seconds since the last burst; negative before the first one.
-  time: UniformNode<'float', number>;
-  // This frame's step, already clamped.
-  delta: UniformNode<'float', number>;
-  // Where the shell bursts.
-  origin: UniformNode<'vec3', Vector3>;
-  // Seconds after the burst at which the shape is held.
-  holdAfter: UniformNode<'float', number>;
-  // Seconds after the burst at which the first sparks start to fall.
-  decayAfter: UniformNode<'float', number>;
-  decayStagger: UniformNode<'float', number>;
-  decaySeconds: UniformNode<'float', number>;
-  springStiffness: UniformNode<'float', number>;
-  dampingRatio: UniformNode<'float', number>;
-  burstSpeed: UniformNode<'float', number>;
-  gravity: UniformNode<'float', number>;
-  windX: UniformNode<'float', number>;
-  airDrag: UniformNode<'float', number>;
-  sparkSize: UniformNode<'float', number>;
-  flickerAmount: UniformNode<'float', number>;
-  flickerHz: UniformNode<'float', number>;
-}
-
-// Before the first launch: far before any burst, so nothing shows.
-const HIDDEN_TIME = -1e6;
-
-const createUniforms = (): FireworkUniforms => ({
-  time: uniform(HIDDEN_TIME),
-  delta: uniform(0),
-  origin: uniform(new Vector3()),
-  holdAfter: uniform(0),
-  decayAfter: uniform(0),
-  decayStagger: uniform(0),
-  decaySeconds: uniform(1),
-  springStiffness: uniform(0),
-  dampingRatio: uniform(0),
-  burstSpeed: uniform(0),
-  gravity: uniform(0),
-  windX: uniform(0),
-  airDrag: uniform(0),
-  sparkSize: uniform(0),
-  flickerAmount: uniform(0),
-  flickerHz: uniform(0),
-});
-
-// Copies the tuning into the uniforms; cheap, so it runs every frame.
-export const syncUniforms = (u: FireworkUniforms, c: FireworkConfig): void => {
-  u.holdAfter.value = c.burstSeconds;
-  u.decayAfter.value = c.burstSeconds + c.holdSeconds;
-  u.decayStagger.value = c.decayStagger;
-  u.decaySeconds.value = c.decaySeconds;
-  u.springStiffness.value = c.springStiffness;
-  u.dampingRatio.value = c.dampingRatio;
-  u.burstSpeed.value = c.burstSpeed;
-  u.gravity.value = c.gravity;
-  u.windX.value = c.windX;
-  u.airDrag.value = c.airDrag;
-  u.sparkSize.value = c.sparkSize;
-  u.flickerAmount.value = c.flickerAmount;
-  u.flickerHz.value = c.flickerHz;
-};
-
-// Seconds after the burst at which this spark starts to fall.
-export const decayStartNode = (u: FireworkUniforms): Node<'float'> =>
-  u.decayAfter.add(sparkRandom(SALT.decayDelay).mul(u.decayStagger));
-
-export const flickerPhaseNode = (): Node<'float'> =>
-  sparkRandom(SALT.flickerPhase).mul(2 * Math.PI);
-
-// Uniform on the unit sphere.
-const randomDirection = (): Node<'vec3'> => {
-  const z = sparkRandom(SALT.directionZ).mul(2).sub(1);
-  const angle = sparkRandom(SALT.directionAngle).mul(2 * Math.PI);
-  const ring = sqrt(float(1).sub(z.mul(z)));
-  return vec3(cos(angle).mul(ring), sin(angle).mul(ring), z);
-};
 
 interface TargetStore {
   texture: DataTexture;

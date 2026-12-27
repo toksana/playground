@@ -1,0 +1,67 @@
+import { uniform } from 'three/tsl';
+import { Vector3 } from 'three/webgpu';
+import type { UniformNode } from 'three/webgpu';
+import type { FireworkConfig } from './config';
+
+export interface FireworkUniforms {
+  // Seconds since the last burst; negative before the first one.
+  time: UniformNode<'float', number>;
+  // This frame's step, already clamped.
+  delta: UniformNode<'float', number>;
+  // Where the shell bursts.
+  origin: UniformNode<'vec3', Vector3>;
+  // Seconds after the burst at which the shape is held.
+  holdAfter: UniformNode<'float', number>;
+  // Seconds after the burst at which the first sparks start to fall.
+  decayAfter: UniformNode<'float', number>;
+  decayStagger: UniformNode<'float', number>;
+  decaySeconds: UniformNode<'float', number>;
+  springStiffness: UniformNode<'float', number>;
+  dampingRatio: UniformNode<'float', number>;
+  burstSpeed: UniformNode<'float', number>;
+  gravity: UniformNode<'float', number>;
+  windX: UniformNode<'float', number>;
+  airDrag: UniformNode<'float', number>;
+  sparkSize: UniformNode<'float', number>;
+  flickerAmount: UniformNode<'float', number>;
+  flickerHz: UniformNode<'float', number>;
+}
+
+// Before the first launch: far before any burst, so nothing shows.
+export const HIDDEN_TIME = -1e6;
+
+export const createUniforms = (): FireworkUniforms => ({
+  time: uniform(HIDDEN_TIME),
+  delta: uniform(0),
+  origin: uniform(new Vector3()),
+  holdAfter: uniform(0),
+  decayAfter: uniform(0),
+  decayStagger: uniform(0),
+  decaySeconds: uniform(1),
+  springStiffness: uniform(0),
+  dampingRatio: uniform(0),
+  burstSpeed: uniform(0),
+  gravity: uniform(0),
+  windX: uniform(0),
+  airDrag: uniform(0),
+  sparkSize: uniform(0),
+  flickerAmount: uniform(0),
+  flickerHz: uniform(0),
+});
+
+// Copies the tuning into the uniforms; cheap, so it runs every frame.
+export const syncUniforms = (u: FireworkUniforms, c: FireworkConfig): void => {
+  u.holdAfter.value = c.burstSeconds;
+  u.decayAfter.value = c.burstSeconds + c.holdSeconds;
+  u.decayStagger.value = c.decayStagger;
+  u.decaySeconds.value = c.decaySeconds;
+  u.springStiffness.value = c.springStiffness;
+  u.dampingRatio.value = c.dampingRatio;
+  u.burstSpeed.value = c.burstSpeed;
+  u.gravity.value = c.gravity;
+  u.windX.value = c.windX;
+  u.airDrag.value = c.airDrag;
+  u.sparkSize.value = c.sparkSize;
+  u.flickerAmount.value = c.flickerAmount;
+  u.flickerHz.value = c.flickerHz;
+};

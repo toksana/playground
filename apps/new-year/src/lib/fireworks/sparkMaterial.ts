@@ -1,7 +1,7 @@
 import { clamp, color, instanceIndex, select, sin, uv } from 'three/tsl';
 import { AdditiveBlending, SpriteNodeMaterial } from 'three/webgpu';
 import type { FireworkSimulation } from './fireworkCompute';
-import { decayStartNode, flickerPhaseNode } from './fireworkCompute';
+import { decayStartNode, flickerPhaseNode } from './sparkNodes';
 
 // Stage 1 checks shape only: one warm colour, no palettes yet.
 const SPARK_COLOR = '#ffd9a8';
