@@ -1,4 +1,14 @@
-import { clamp, color, instanceIndex, select, sin, uv } from 'three/tsl';
+import {
+  atan,
+  clamp,
+  color,
+  instanceIndex,
+  min,
+  select,
+  sin,
+  uv,
+  vec2,
+} from 'three/tsl';
 import { AdditiveBlending, SpriteNodeMaterial } from 'three/webgpu';
 import type { FireworkSimulation } from './fireworkCompute';
 import {
@@ -17,9 +27,13 @@ const dotNode = () => {
   return edge.mul(edge);
 };
 
+// atan(0, 0) is undefined on the GPU and would lose a spark that stands still.
+const STILL_EPSILON = 1e-5;
+
 // Additive sprites, one per spark, placed by the simulation buffer.
 export const createSparkMaterial = ({
   positions,
+  velocities,
   uniforms: u,
 }: FireworkSimulation): SpriteNodeMaterial => {
   const material = new SpriteNodeMaterial({
@@ -42,7 +56,11 @@ export const createSparkMaterial = ({
   const isVisible = u.time.greaterThanEqual(0);
 
   material.positionNode = positions.element(instanceIndex);
-  material.scaleNode = u.sparkSize;
+  // The camera looks almost straight down z, so x and y are the screen axes.
+  const flight = velocities.element(instanceIndex).xy;
+  const streak = min(flight.length().mul(u.streak).add(1), u.maxStreak);
+  material.rotationNode = atan(flight.y, flight.x.add(STILL_EPSILON));
+  material.scaleNode = vec2(streak, 1).mul(u.sparkSize);
   material.colorNode = color(SPARK_COLOR).mul(
     u.sparkBrightness.mul(glintNode()),
   );

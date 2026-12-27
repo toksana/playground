@@ -137,6 +137,7 @@ const createUpdatePass = (
 export interface FireworkSimulation {
   count: number;
   positions: StorageBufferNode<'vec3'>;
+  velocities: StorageBufferNode<'vec3'>;
   uniforms: FireworkUniforms;
   // Sky targets, TARGET_STRIDE floats each, uploaded before the next pass.
   setTargets: (targets: Float32Array) => void;
@@ -171,6 +172,7 @@ export const createFireworkSimulation = (count: number): FireworkSimulation => {
   return {
     count,
     positions: buffers.positions,
+    velocities: buffers.velocities,
     uniforms,
     setTargets: createSetTargets(buffers.targets, count),
     burst: (renderer, origin) => {

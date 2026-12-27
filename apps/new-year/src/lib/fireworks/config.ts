@@ -26,6 +26,10 @@ export interface FireworkConfig {
   turbulenceScale: number;
   // Sprite size in world units.
   sparkSize: number;
+  // Sparks stretch along their flight: extra length per unit of speed, and
+  // the longest one in spark sizes.
+  streak: number;
+  maxStreak: number;
   // Light of one spark at the reference count (see brightness.ts).
   sparkBrightness: number;
   // hold: brightness swings this much around 1, each spark in its own phase.
@@ -56,6 +60,8 @@ export const FIREWORK_CONFIG: Readonly<FireworkConfig> = {
   turbulence: 3,
   turbulenceScale: 0.9,
   sparkSize: 0.045,
+  streak: 0.6,
+  maxStreak: 5,
   sparkBrightness: 0.35,
   flickerAmount: 0.35,
   flickerHz: 7,

@@ -28,6 +28,8 @@ export interface FireworkUniforms {
   turbulence: UniformNode<'float', number>;
   turbulenceScale: UniformNode<'float', number>;
   sparkSize: UniformNode<'float', number>;
+  streak: UniformNode<'float', number>;
+  maxStreak: UniformNode<'float', number>;
   sparkBrightness: UniformNode<'float', number>;
   flickerAmount: UniformNode<'float', number>;
   flickerHz: UniformNode<'float', number>;
@@ -55,6 +57,8 @@ export const createUniforms = (): FireworkUniforms => ({
   turbulence: uniform(0),
   turbulenceScale: uniform(0),
   sparkSize: uniform(0),
+  streak: uniform(0),
+  maxStreak: uniform(0),
   sparkBrightness: uniform(0),
   flickerAmount: uniform(0),
   flickerHz: uniform(0),
@@ -81,6 +85,8 @@ export const syncUniforms = (
   u.turbulence.value = c.turbulence;
   u.turbulenceScale.value = c.turbulenceScale;
   u.sparkSize.value = c.sparkSize;
+  u.streak.value = c.streak;
+  u.maxStreak.value = c.maxStreak;
   u.sparkBrightness.value = brightnessFor(count, c.sparkBrightness);
   u.flickerAmount.value = c.flickerAmount;
   u.flickerHz.value = c.flickerHz;
